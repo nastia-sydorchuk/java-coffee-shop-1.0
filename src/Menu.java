@@ -9,7 +9,7 @@ public class Menu {
 
     public Menu() {
         items = new HashMap<>();
-        loadMenuItems(filepath);
+        loadMenuItems();
     }
 
     private void loadMenuItems() {
