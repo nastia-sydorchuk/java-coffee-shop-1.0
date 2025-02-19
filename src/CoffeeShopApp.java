@@ -1,6 +1,9 @@
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
 import java.util.List;
 
 public class CoffeeShopApp extends JFrame {
@@ -19,34 +22,24 @@ public class CoffeeShopApp extends JFrame {
     }
     
     private void initComponents() {
-        // PLACEHOLDER for MENU ITEMS FROM TEXT FILE
-        // to be replaced by actual data from text file
         menuListModel = new DefaultListModel<>();
-        menuListModel.addElement(new MenuItem("B001", "Soya Latte", "Beverage", 3.50));
-        menuListModel.addElement(new MenuItem("B002", "Cappuccino", "Beverage", 3.00));
-        menuListModel.addElement(new MenuItem("F001", "Herring Sandwich", "Food", 5.00));
-        menuListModel.addElement(new MenuItem("F002", "Cheese Sandwich", "Food", 4.50));
-        menuListModel.addElement(new MenuItem("F003", "Chocolate Muffin", "Food", 2.50));
-        
+        loadMenuItemsFromFile();
+
         menuList = new JList<>(menuListModel);
         menuList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         JScrollPane menuScrollPane = new JScrollPane(menuList);
         menuScrollPane.setBorder(BorderFactory.createTitledBorder("Menu Items"));
         
         orderButton = new JButton("Place Order");
-        orderButton.addActionListener(new ActionListener(){
-            public void actionPerformed(ActionEvent e) {
-                placeOrder();
-            }
+        orderButton.addActionListener((ActionEvent e) -> {
+            placeOrder();
         });
         
-        // area to display the order summary
         orderSummaryArea = new JTextArea(8, 40);
         orderSummaryArea.setEditable(false);
         JScrollPane orderScrollPane = new JScrollPane(orderSummaryArea);
         orderScrollPane.setBorder(BorderFactory.createTitledBorder("Order Summary"));
         
-
         JPanel panel = new JPanel(new BorderLayout());
         panel.add(menuScrollPane, BorderLayout.CENTER);
         panel.add(orderButton, BorderLayout.SOUTH);
@@ -54,6 +47,37 @@ public class CoffeeShopApp extends JFrame {
         getContentPane().setLayout(new BorderLayout());
         getContentPane().add(panel, BorderLayout.CENTER);
         getContentPane().add(orderScrollPane, BorderLayout.SOUTH);
+    }
+    
+    private void loadMenuItemsFromFile() {
+        String filePath = "./data/menu.csv";
+        try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                if (line.trim().isEmpty()) continue;
+                String[] parts = line.split(",");
+                if (parts.length < 5) {
+                    System.err.println("Skipping invalid line: " + line);
+                    continue;
+                }
+                String id = parts[0].trim();
+                String name = parts[1].trim();
+                String categoryStr = parts[2].trim();
+                Category category = Category.fromString(categoryStr);
+                double price;
+                try {
+                    price = Double.parseDouble(parts[3].trim());
+                } catch (NumberFormatException e) {
+                    System.err.println("Invalid price for MenuItem with id " + id + ": " + parts[3]);
+                    continue;
+                }
+                String description = parts[4].trim();
+                MenuItem menuItem = new MenuItem(id, name, category, price, description);
+                menuListModel.addElement(menuItem);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
     
     private void placeOrder() {
@@ -86,30 +110,5 @@ public class CoffeeShopApp extends JFrame {
                 new CoffeeShopApp().setVisible(true);
             }
         });
-    }
-}
-
-// PLACEHOLDER CLASS FOR MENU ITEM
-// this is meant to be replaced by the actual MenuItem class
-class MenuItem {
-    private String id;
-    private String name;
-    private String category;
-    private double price;
-    
-    public MenuItem(String id, String name, String category, double price) {
-        this.id = id;
-        this.name = name;
-        this.category = category;
-        this.price = price;
-    }
-    
-    public String getId() { return id; }
-    public String getName() { return name; }
-    public String getCategory() { return category; }
-    public double getPrice() { return price; }
-    
-    public String toString() {
-        return name + " (£" + String.format("%.2f", price) + ")";
     }
 }

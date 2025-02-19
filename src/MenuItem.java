@@ -24,7 +24,7 @@ public final class MenuItem {
     }
 
     public String getName() {
-        return name;
+        return this.name;
     }
 
     public void setName(String name) {
@@ -32,7 +32,7 @@ public final class MenuItem {
     }
 
     public Category getCategory() {
-        return category;
+        return this.category;
     }
 
     public void setCategory(Category category) {
@@ -40,7 +40,7 @@ public final class MenuItem {
     }
 
     public double getPrice() {
-        return price;
+        return this.price;
     }
 
     public void setPrice(double price) {
@@ -48,7 +48,7 @@ public final class MenuItem {
     }
 
     public String getDescription() {
-        return description;
+        return this.description;
     }
 
     public void setDescription(String description) {
@@ -56,8 +56,13 @@ public final class MenuItem {
     }
 
     public void validateID() {
-        if (id == null || !id.matches("^[A-Z]{4}\\d{3}$")) {
+        if (this.id == null || !this.id.matches("^[A-Z]\\d{3}$")) {
             throw new IllegalArgumentException("Invalid ID format.");
         }
+    }
+
+    @Override
+    public String toString() {
+        return this.name + " (£" + String.format("%.2f", this.price) + ")";
     }
 }

@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class Menu {
-    private Map<String, MenuItem> items;
+    private final Map<String, MenuItem> items;
 
     public Menu() {
         items = new HashMap<>();
@@ -29,7 +29,8 @@ public class Menu {
                 }
                 String id = parts[0].trim();
                 String name = parts[1].trim();
-                String category = parts[2].trim();
+                String categoryStr = parts[2].trim();
+                Category category = Category.fromString(categoryStr);
                 double price;
                 // checking for price correct format
                 try {
@@ -40,7 +41,7 @@ public class Menu {
                 }
                 String description = parts[4].trim();
                 MenuItem menuItem = new MenuItem(id, name, category, price, description);
-                
+                                
                 // checking for id already existing or not
                 if (!items.containsKey(id)) {
                     items.put(id, menuItem);
