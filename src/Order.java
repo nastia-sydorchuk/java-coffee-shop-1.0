@@ -13,6 +13,8 @@ public Order(String orderID, String customerID, MenuItem item, LocalDateTime tim
     this.item = item;
     this.timestamp = timestamp;
     item.validateID();
+    this.validateCustomerID();
+    this.validateOrderID();
     
 }
 
@@ -48,17 +50,22 @@ public void setTimestamp(LocalDateTime timestamp){
     this.timestamp = timestamp;
 }
 
-public void validateCutomerID() {
+public void validateCustomerID() {
 	if (this.customerID == null){
 		throw new IllegalArgumentException("Customer ID is null");
 	}
 	else if (!this.customerID.matches("((^(?i)\\bCUST\\d{4}$)).*")){
-		throw new IllegalArgumentException("Customer ID does not follow expected format of CUST followed by four digits");
+		throw new IllegalArgumentException("Customer ID does not follow expected format of cust followed by four digits");
 	}
 }
 
 public void validateOrderID() {
-	
+	if (this.orderID == null){
+		throw new IllegalArgumentException("Order ID is null");
+	}
+	else if (!this.customerID.matches("((^(?i)\\bORD\\d{4}$)).*")){
+		throw new IllegalArgumentException("Order ID does not follow expected format of ord followed by four digits");
+	}
 }
 
 // Method for printing order details
