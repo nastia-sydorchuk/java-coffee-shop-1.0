@@ -1,30 +1,32 @@
-public class MenuItem {
+public final class MenuItem {
     private String id;
+    private String name;
     private Category category;
     private double price;
     private String description;
 
-    public MenuItem(String id, String name, String category, double price, String description) {
+    public MenuItem(String id, String name, Category category, double price, String description) {
         this.id = id;
         this.name = name;
         this.category = category;
         this.price = price;
         this.description = description;
+        validateID();
     }
 
-    public String getid() { 
-        return id; 
+    public String getId() {
+        return id;
     }
 
-    public void setID() {
+    public void setId(String id) {
         this.id = id;
         validateID();
     }
-    
+
     public String getName() {
-        return name; 
+        return name;
     }
-    
+
     public void setName(String name) {
         this.name = name;
     }
@@ -46,18 +48,16 @@ public class MenuItem {
     }
 
     public String getDescription() {
-        reutrn description;
+        return description;
     }
 
-    public void setDescription(String Description) {
+    public void setDescription(String description) {
         this.description = description;
     }
 
-    //method to validate ID
     public void validateID() {
         if (id == null || !id.matches("^[A-Z]{4}\\d{3}$")) {
-            throw new IllegalArgumentException("Invalid ID format.")
+            throw new IllegalArgumentException("Invalid ID format.");
         }
-
-    }        
+    }
 }
