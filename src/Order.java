@@ -5,13 +5,17 @@ public class Order{
     private String orderID;
     private String customerID;
     private LocalDateTime timestamp;
-    private List<MenuItem> items;
+    private MenuItem item;
 
-public Order(String orderID, String customerID, List<MenuItem> items, LocalDateTime timestamp) {
+public Order(String orderID, String customerID, MenuItem item, LocalDateTime timestamp) {
     this.orderID = orderID;
     this.customerID = customerID;
-    this.items = items;
+    this.item = item;
     this.timestamp = timestamp;
+    item.validateID();
+    this.validateCustomerID();
+    this.validateOrderID();
+    
 }
 
 public String getOrderID(){
@@ -30,12 +34,12 @@ public void setCustomerID(String customerID){
     this.customerID = customerID;
 }
 
-public List<MenuItem> getItem() {
-    return items;
+public MenuItem getItem() {
+    return item;
 }
 
-public void setItems(List<MenuItem> items){
-    this.items = items;
+public void setItems(MenuItem item){
+    this.item = item;
 }
 
 public LocalDateTime getTimestamp(){
@@ -46,11 +50,29 @@ public void setTimestamp(LocalDateTime timestamp){
     this.timestamp = timestamp;
 }
 
- // Method for printing order details
-    @Override
-    public String toString() {
-        return String.format("Order{id='%s', customerId='%s', timestamp='%s', total=%.2f, items=%s}",
-                orderId, customerId, timestamp, calculateTotal(), items);
+public void validateCustomerID() {
+	if (this.customerID == null){
+		throw new IllegalArgumentException("Customer ID is null");
+	}
+	else if (!this.customerID.matches("((^(?i)\\bCUST\\d{4}$)).*")){
+		throw new IllegalArgumentException("Customer ID does not follow expected format of cust followed by four digits");
+	}
+}
+
+public void validateOrderID() {
+	if (this.orderID == null){
+		throw new IllegalArgumentException("Order ID is null");
+	}
+	else if (!this.customerID.matches("((^(?i)\\bORD\\d{4}$)).*")){
+		throw new IllegalArgumentException("Order ID does not follow expected format of ord followed by four digits");
+	}
+}
+
+// Method for printing order details
+@Override
+public String toString() {
+       return String.format("Order{id='%s', customerId='%s', timestamp='%s', total=%.2f, item=%s}",
+              this.orderID, this.customerID, this.timestamp, this.item);
 }
 
 }
