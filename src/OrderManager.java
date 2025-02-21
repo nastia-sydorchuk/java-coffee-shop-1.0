@@ -7,6 +7,7 @@ public class OrderManager{
 
     public OrderManager() {
         this.orders = new HashMap<>();
+        loadOrdersFromFile("./data/orders.csv");
     }
 
     public Map<String, Order> getOrdersMap() {
