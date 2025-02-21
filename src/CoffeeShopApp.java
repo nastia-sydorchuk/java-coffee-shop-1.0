@@ -8,6 +8,9 @@ import java.util.List;
 
 public class CoffeeShopApp extends JFrame {
 
+    private OrderManager orderManager;
+    private Menu menu;
+
     private JList<MenuItem> menuList;
     private DefaultListModel<MenuItem> menuListModel;
     private JButton orderButton;
@@ -19,6 +22,10 @@ public class CoffeeShopApp extends JFrame {
         setSize(500, 400);
         setLocationRelativeTo(null);
         initComponents();
+
+        Menu menu = new Menu();
+        OrderManager orderManager = new OrderManager();
+        System.out.println(orderManager.getOrdersMap());
     }
     
     private void initComponents() {

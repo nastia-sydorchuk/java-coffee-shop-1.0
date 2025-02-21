@@ -4,8 +4,8 @@ import java.util.List;
 public class Order{
     private String orderID;
     private String customerID;
-    private LocalDateTime timestamp;
     private MenuItem item;
+    private LocalDateTime timestamp;
 
 public Order(String orderID, String customerID, MenuItem item, LocalDateTime timestamp) {
     this.orderID = orderID;
@@ -63,15 +63,19 @@ public void validateOrderID() {
 	if (this.orderID == null){
 		throw new IllegalArgumentException("Order ID is null");
 	}
-	else if (!this.customerID.matches("((^(?i)\\bORD\\d{4}$)).*")){
+	else if (!this.orderID.matches("((^(?i)\\bORD\\d{4}$)).*")){
 		throw new IllegalArgumentException("Order ID does not follow expected format of ord followed by four digits");
 	}
+}
+
+public double calculateTotal() {
+    return item.getPrice(); // to be changed
 }
 
 // Method for printing order details
 @Override
 public String toString() {
-       return String.format("Order{id='%s', customerId='%s', timestamp='%s', total=%.2f, item=%s}",
+       return String.format("Order{id='%s', customerId='%s', timestamp='%s', item=%s}",
               this.orderID, this.customerID, this.timestamp, this.item);
 }
 
