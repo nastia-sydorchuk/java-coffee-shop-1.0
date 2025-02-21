@@ -68,6 +68,10 @@ public void validateOrderID() {
 	}
 }
 
+public double calculateTotal() {
+    return item.getPrice(); // to be changed
+}
+
 // Method for printing order details
 @Override
 public String toString() {

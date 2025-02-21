@@ -3,7 +3,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 public class OrderManager{
-    private Map<Integer, Order> orders;
+    private Map<String, Order> orders;
 
     public OrderManager() {
         this.orders = new HashMap<>();
