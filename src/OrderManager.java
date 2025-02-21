@@ -20,4 +20,56 @@ public class OrderManager{
     public void placeOrder(String customerId, List<MenuItem> selectedItems) {
         
     }
+
+    // populate orders with data from the file
+    public void loadOrdersFromFile(String filename) {
+        File c = new File(filename);
+        try (Scanner scanner = new Scanner(c)) {
+            while (scanner.hasNextLine()) {
+                String inputLine = scanner.nextLine();
+                if (inputLine.trim().isEmpty()) continue;
+                Order order = parseOrderFromLine(inputLine);
+                if (order != null) {
+                    this.addOrder(order);
+                }
+            }
+        } catch (FileNotFoundException e) {
+            System.out.println(filename + " not found");
+            System.exit(0);
+        } catch (IOException ioe) {
+            ioe.printStackTrace();
+            System.exit(1);
+        }
+    }
+
+    public void addOrder(Order o) {
+        String id = o.getOrderID();
+        boolean inList = orders.containsKey(o.getOrderID());
+        if (!inList) {
+            this.orders.put(id, o);
+        } else {
+            System.out.println("Order with ID " + o.getOrderID() + " already exists.");
+        }
+    }
+
+    public static Order parseOrderFromLine(String line) {
+        String[] parts = line.split(",");
+
+        try {
+            String orderID = parts[0].trim();
+            String customerID = parts[1].trim();
+            LocalDateTime timestamp = LocalDateTime.parse(parts[2]);
+            MenuItem menuItem = Menu.getMenuItem(parts[3]);
+
+            return new Order(
+                    orderID,
+                    customerID,
+                    menuItem,
+                    timestamp
+            );
+        } catch (ArrayIndexOutOfBoundsException e) {
+            System.out.println("Not enough fields in line");
+            return null;
+        }
+    }
 }
