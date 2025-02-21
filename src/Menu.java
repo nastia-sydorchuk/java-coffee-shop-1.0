@@ -5,10 +5,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class Menu {
-    private final Map<String, MenuItem> items;
+    private final static Map<String, MenuItem> items = new HashMap<>();
 
     public Menu() {
-        items = new HashMap<>();
         loadMenuItems();
     }
 
@@ -54,7 +53,7 @@ public class Menu {
         }
     }
 
-    public MenuItem getMenuItem(String id) {
+    public static MenuItem getMenuItem(String id) {
         return items.get(id);
     }
 
