@@ -4,6 +4,7 @@ import java.awt.event.*;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 public class CoffeeShopApp extends JFrame {
@@ -17,15 +18,13 @@ public class CoffeeShopApp extends JFrame {
     private JTextArea orderSummaryArea;
     
     public CoffeeShopApp() {
+        menu = new Menu();
+        orderManager = new OrderManager();
         setTitle("Watt a Brew! Order System");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(500, 400);
         setLocationRelativeTo(null);
         initComponents();
-
-        Menu menu = new Menu();
-        OrderManager orderManager = new OrderManager();
-        System.out.println(orderManager.getOrdersMap());
     }
     
     private void initComponents() {
@@ -39,6 +38,9 @@ public class CoffeeShopApp extends JFrame {
         
         orderButton = new JButton("Place Order");
         orderButton.addActionListener((ActionEvent e) -> {
+            List<MenuItem> selectedValues = new ArrayList<MenuItem>();
+            selectedValues.add(menuList.getSelectedValue());
+            orderManager.placeOrder("CUST0001", selectedValues);
             placeOrder();
         });
         
