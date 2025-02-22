@@ -1,3 +1,4 @@
+package main;
 public class Discount {
 
     //Apply discount to an order
