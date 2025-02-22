@@ -122,8 +122,7 @@ public class CoffeeShopApp extends JFrame {
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             System.out.println("Generating report...");
-            String report = ReportGenerator.generateSummaryReport(menu.getMenuMap(), orderManager.getOrdersMap());
-            System.out.println(report);
+            ReportGenerator.generateSummaryReport(menu.getMenuMap(), orderManager.getOrdersMap());
         }));
     }
 }

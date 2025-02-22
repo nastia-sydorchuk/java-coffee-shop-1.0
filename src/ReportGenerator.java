@@ -1,4 +1,6 @@
+import java.io.BufferedWriter;
 import java.io.FileWriter;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -6,7 +8,7 @@ import java.util.stream.Collectors;
 
 public class ReportGenerator {
 
-    public static String generateSummaryReport(Map<String, MenuItem> items, Map<String, Order> orders) {
+    public static void generateSummaryReport(Map<String, MenuItem> items, Map<String, Order> orders) {
         StringBuilder report = new StringBuilder();
         double totalIncome = 0;
         Map<MenuItem, Integer> itemsCounts = countMenuItemOccurrences(orders);
@@ -22,10 +24,10 @@ public class ReportGenerator {
         }
 
         report.append("\nTotal Income: £").append(String.format("%.2f", totalIncome)).append("\n");
-        return report.toString();
+        writeReportToFile(report.toString());
     }
 
-    public static Map<MenuItem, Integer> countMenuItemOccurrences(Map<String, Order> orders) {
+    private static Map<MenuItem, Integer> countMenuItemOccurrences(Map<String, Order> orders) {
         Map<MenuItem, Integer> itemCounts = new HashMap<>();
 
         for (Order order : orders.values()) {
@@ -34,5 +36,13 @@ public class ReportGenerator {
         }
 
         return itemCounts;
+    }
+
+    private static void writeReportToFile(String report) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("./data/summary.csv"))) {
+            writer.write(report);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 }
