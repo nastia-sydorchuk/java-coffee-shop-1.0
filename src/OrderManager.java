@@ -19,7 +19,7 @@ public class OrderManager{
         this.orders = orders;
     }
 
-    public void placeOrder(String customerId, List<MenuItem> selectedItems) throws IOException {
+    public void placeOrder(String customerId, List<MenuItem> selectedItems) {
         for (MenuItem item : selectedItems) {
             String orderID = generateOrderID();
             LocalDateTime timestamp = LocalDateTime.now();
@@ -35,10 +35,8 @@ public class OrderManager{
         }
     }
 
-    private void saveOrdersToFile() throws IOException {
-        FileWriter f = new FileWriter(fileName);
-
-        try(BufferedWriter writer = new BufferedWriter(f)) {
+    private void saveOrdersToFile() {
+        try(BufferedWriter writer = new BufferedWriter(new FileWriter(fileName))) {
             for (Order o : orders.values()) {
                 writer.write(o.toCSV());
                 writer.newLine();
