@@ -72,6 +72,11 @@ public double calculateTotal() {
     return item.getPrice(); // to be changed
 }
 
+//Return general CSV properties of an order
+public String toCSV() {
+    return String.format("%s,%s,%s,%s", orderID, customerID, timestamp, item.getId());
+}
+
 // Method for printing order details
 @Override
 public String toString() {
