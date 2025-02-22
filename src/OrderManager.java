@@ -94,7 +94,12 @@ public class OrderManager{
         try {
             String orderID = parts[0].trim();
             String customerID = parts[1].trim();
-            LocalDateTime timestamp = LocalDateTime.parse(parts[2]);
+            LocalDateTime timestamp = null;
+            try {
+                timestamp = LocalDateTime.parse(parts[2]);
+            } catch (Exception e) {
+                System.out.println("Invalid date format: " + e.getMessage());
+            }
             MenuItem menuItem = Menu.getMenuItem(parts[3]);
 
             return new Order(
