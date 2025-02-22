@@ -9,8 +9,8 @@ import java.util.List;
 
 public class CoffeeShopApp extends JFrame {
 
-    private OrderManager orderManager;
-    private Menu menu;
+    private static OrderManager orderManager;
+    private static Menu menu;
 
     private JList<MenuItem> menuList;
     private DefaultListModel<MenuItem> menuListModel;
@@ -119,5 +119,10 @@ public class CoffeeShopApp extends JFrame {
                 new CoffeeShopApp().setVisible(true);
             }
         });
+
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            System.out.println("Generating report...");
+            ReportGenerator.generateSummaryReport(menu.getMenuMap(), orderManager.getOrdersMap());
+        }));
     }
 }

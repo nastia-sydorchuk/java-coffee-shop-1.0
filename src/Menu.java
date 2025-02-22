@@ -11,6 +11,10 @@ public class Menu {
         loadMenuItems();
     }
 
+    public Map<String, MenuItem> getMenuMap() {
+        return items;
+    }
+
     private void loadMenuItems() {
         String filePath = "data/menu.csv";
         try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
