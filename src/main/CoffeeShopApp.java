@@ -19,13 +19,17 @@ public class CoffeeShopApp extends JFrame {
     private JTextArea orderSummaryArea;
     
     public CoffeeShopApp() {
-        menu = new Menu();
-        orderManager = new OrderManager();
+        
+    	menu = new Menu();
+        String ordersFilePath = "./data/orders.csv";
+        orderManager = new OrderManager(ordersFilePath);
+    	
         setTitle("Watt a Brew! Order System");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(500, 400);
         setLocationRelativeTo(null);
         initComponents();
+        
     }
     
     private void initComponents() {
@@ -41,7 +45,7 @@ public class CoffeeShopApp extends JFrame {
         orderButton.addActionListener((ActionEvent e) -> {
             List<MenuItem> selectedValues = new ArrayList<MenuItem>();
             selectedValues.add(menuList.getSelectedValue());
-            orderManager.placeOrder("CUST0001", selectedValues);
+            orderManager.placeOrder("CUST0001", selectedValues, false);
             placeOrder();
         });
         

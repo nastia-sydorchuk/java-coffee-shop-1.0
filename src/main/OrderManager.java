@@ -9,7 +9,11 @@ public class OrderManager{
 
     public OrderManager() {
         this.orders = new HashMap<>();
-        loadOrdersFromFile("./data/orders.csv");
+    }
+    
+    public OrderManager(String filepath) {
+        this.orders = new HashMap<>();
+        loadOrdersFromFile(filepath);
     }
 
     public Map<String, Order> getOrdersMap() {
@@ -19,10 +23,49 @@ public class OrderManager{
     public void setOrdersMap(Map<String, Order> orders) {
         this.orders = orders;
     }
+    
+    public Order getOrder(String ID) {
+    	return this.orders.get(ID);
+    }
+    
+    public void putOrder(Order order) {
+    	
+    	this.orders.put(order.getOrderID(), order);
+    }
+    
+    public String generateOrderID(boolean idGenerationFlag) {
+    	// creates order IDs 
+    	// if idGenerationFlag is true order IDs are sequentially starting from ord0000
+    	// until an unused ID is found
+    	Random rand = new Random();
+    	String ordID = "";
+    	int idNum = 0;
+    	
+    	// throw exception if the hash map is at capacity for number of orders which can be stored within the ID format
+    	if (this.getOrdersMap().size() >= 10000) {
+    		throw new IllegalStateException("cannot generate new ID, ID number would exceed the amount that can be stored in the ID number format");
+    	}
+    	
+    	do {
+    		if (idGenerationFlag) {
+    			ordID = String.format("%04d", idNum);
+        		ordID = "ord" +ordID;
+        		idNum++; 
+    		} else {
+    			idNum = rand.nextInt(9999);
+    			ordID = String.format("%04d", idNum);
+        		ordID = "ord" +ordID;
+    		}
+    		
+    	}
+    	while (this.orders.get(ordID) != null);
+    	
+    	return ordID;
+    }
 
-    public void placeOrder(String customerId, List<MenuItem> selectedItems) {
+    public void placeOrder(String customerId, List<MenuItem> selectedItems, boolean sequentialIdFlag) {
         for (MenuItem item : selectedItems) {
-            String orderID = generateOrderID();
+            String orderID = generateOrderID(sequentialIdFlag);
             LocalDateTime timestamp = LocalDateTime.now();
 
             Order order = new Order(
@@ -31,7 +74,7 @@ public class OrderManager{
                     item,
                     timestamp
             );
-            orders.put(orderID, order);
+            this.putOrder(order);
             saveOrdersToFile();
         }
     }
@@ -49,11 +92,6 @@ public class OrderManager{
             e.printStackTrace();
             System.exit(1);
         }
-    }
-
-    private String generateOrderID() {
-        int orderNumber = orders.size() + 1;
-        return "ORD" + String.format("%04d", orderNumber);
     }
 
     // populate orders with data from the file
