@@ -4,6 +4,7 @@ import java.util.*;
 
 public class OrderManager{
     private Map<String, Order> orders;
+    private static final String fileName = "./data/orders.csv";
 
     public OrderManager() {
         this.orders = new HashMap<>();
@@ -18,8 +19,42 @@ public class OrderManager{
         this.orders = orders;
     }
 
-    public void placeOrder(String customerId, List<MenuItem> selectedItems) {
-        
+    public void placeOrder(String customerId, List<MenuItem> selectedItems) throws IOException {
+        for (MenuItem item : selectedItems) {
+            String orderID = generateOrderID();
+            LocalDateTime timestamp = LocalDateTime.now();
+
+            Order order = new Order(
+                    orderID,
+                    customerId,
+                    item,
+                    timestamp
+            );
+            orders.put(orderID, order);
+            saveOrdersToFile();
+        }
+    }
+
+    private void saveOrdersToFile() throws IOException {
+        FileWriter f = new FileWriter(fileName);
+
+        try(BufferedWriter writer = new BufferedWriter(f)) {
+            for (Order o : orders.values()) {
+                writer.write(o.toCSV());
+                writer.newLine();
+            }
+        } catch (FileNotFoundException e) {
+            System.out.println(fileName + " not found");
+            System.exit(0);
+        } catch (IOException e) {
+            e.printStackTrace();
+            System.exit(1);
+        }
+    }
+
+    private String generateOrderID() {
+        int orderNumber = orders.size() + 1;
+        return "ORD" + String.format("%04d", orderNumber);
     }
 
     // populate orders with data from the file
@@ -59,7 +94,12 @@ public class OrderManager{
         try {
             String orderID = parts[0].trim();
             String customerID = parts[1].trim();
-            LocalDateTime timestamp = LocalDateTime.parse(parts[2]);
+            LocalDateTime timestamp = null;
+            try {
+                timestamp = LocalDateTime.parse(parts[2]);
+            } catch (Exception e) {
+                System.out.println("Invalid date format: " + e.getMessage());
+            }
             MenuItem menuItem = Menu.getMenuItem(parts[3]);
 
             return new Order(
