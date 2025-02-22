@@ -8,12 +8,20 @@ public class ReportGenerator {
 
     public static String generateSummaryReport(Map<String, MenuItem> items, Map<String, Order> orders) {
         StringBuilder report = new StringBuilder();
+        double totalIncome = 0;
         Map<MenuItem, Integer> itemsCounts = countMenuItemOccurrences(orders);
 
-        for (Map.Entry<String, MenuItem> entry : items.entrySet()) {
-            MenuItem menuItem = entry.getValue();
+        for (MenuItem menuItem : items.values()) {
+            int itemCount = 0;
+            if (itemsCounts.containsKey(menuItem)) {
+                itemCount = itemsCounts.get(menuItem);
+            }
+            totalIncome += menuItem.getPrice() * itemCount;
+
+            report.append(menuItem.getId()).append(" ").append(menuItem.getName()).append(" - Ordered ").append(itemCount).append(" times").append("\n");
         }
 
+        report.append("\nTotal Income: £").append(String.format("%.2f", totalIncome)).append("\n");
         return report.toString();
     }
 
@@ -28,4 +36,3 @@ public class ReportGenerator {
         return itemCounts;
     }
 }
-// items in the menu, number of times, total income
