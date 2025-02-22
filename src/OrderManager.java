@@ -19,7 +19,24 @@ public class OrderManager{
     }
 
     public void placeOrder(String customerId, List<MenuItem> selectedItems) {
-        
+        for (MenuItem item : selectedItems) {
+            String orderID = generateOrderID();
+            LocalDateTime timestamp = LocalDateTime.now();
+
+            Order order = new Order(
+                    orderID,
+                    customerId,
+                    item,
+                    timestamp
+            );
+            orders.put(orderID, order);
+
+        }
+    }
+
+    private String generateOrderID() {
+        int orderNumber = orders.size() + 1;
+        return "ORD" + String.format("%04d", orderNumber);
     }
 
     // populate orders with data from the file
