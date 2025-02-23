@@ -1,3 +1,4 @@
+package main;
 public final class MenuItem {
     private String id;
     private String name;

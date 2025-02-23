@@ -1,3 +1,4 @@
+package main;
 public enum Category {
     BEVERAGE,
     FOOD,
