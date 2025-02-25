@@ -53,19 +53,16 @@ public class Menu {
         try{
             double price = Double.parseDouble(priceStr);
             Category category = Category.fromString(categoryStr);
-            
-            if (items.containsKey(id)) {
-                throw new InvalidMenuItemException("Duplicate MenuItem ID found (" + id + "). Skipping duplicate.");
-            }
+                
+                    MenuItem menuItem = new MenuItem(id, name, category, price, description);
+                    items.put(id, menuItem);
 
-            MenuItem menuItem = new MenuItem(id, name, category, price, description);
-            items.put(id, menuItem);
-        } catch (NumberFormatException e) {
-            throw new InvalidMenuItemException("Invalid price format for menu item ID " + id + ": " + priceStr);
-        } catch (IllegalArgumentException e) {
-            throw new InvalidMenuItemException("Invalid category for menu item ID " + id + ": " + categoryStr);
+            } catch (NumberFormatException e) {
+                throw new InvalidMenuItemException("Invalid price format for menu item ID " + id + ": " + priceStr);
+            } catch (IllegalArgumentException e) {
+                throw new InvalidMenuItemException("Invalid category for menu item ID " + id + ": " + categoryStr);
+            }
         }
-    }
         
     public static MenuItem getMenuItem(String id) {
         if (id == null || id.isEmpty()) {
@@ -85,7 +82,7 @@ public class Menu {
             throw new InvalidMenuItemException("Menu Item cannot be null.");
         }
 
-        String id = menuItem.getID();
+        String id = menuItem.getId();
         if (id == null || id.isEmpty()) {
             throw new InvalidMenuItemException("ID cannot be null or empty.");
         }
@@ -106,5 +103,16 @@ public class Menu {
         }
 
         items.remove(id);
+    }
+
+    //Added main method to start the program and create menu object
+    public static void main(String[] args) {
+        System.out.println("Menu running...");
+
+        Menu menu = new Menu();
+
+        menu.getMenuMap().forEach((id, item) ->
+        System.out.println("ID: " + id + ", Name: " + item.getName())
+    );
     }
 }
