@@ -2,6 +2,7 @@ package main;
 import java.io.*;
 import java.time.LocalDateTime;
 import java.util.*;
+import main.exceptions.InvalidMenuItemException;
 
 public class OrderManager{
     private Map<String, Order> orders;
@@ -96,21 +97,30 @@ public class OrderManager{
 
     // populate orders with data from the file
     public void loadOrdersFromFile(String filename) {
-        File c = new File(filename);
-        try (Scanner scanner = new Scanner(c)) {
+        File file = new File(filename);
+        try (Scanner scanner = new Scanner(file)) {
             while (scanner.hasNextLine()) {
                 String inputLine = scanner.nextLine();
                 if (inputLine.trim().isEmpty()) continue;
-                Order order = parseOrderFromLine(inputLine);
-                if (order != null) {
-                    this.addOrder(order);
+                try {
+                    Order order = parseOrderFromLine(inputLine);
+                    // only add if the order is valid
+                    if (order != null) {
+                        this.addOrder(order);
+                    } else {
+                        System.out.println("Skipping invalid order line: " + inputLine);
+                    }
+                } catch (InvalidMenuItemException e) {
+                    System.out.println("Skipping line (menu item not found): " + inputLine);
+                } catch (Exception e) {
+                    System.out.println("Skipping invalid order line: " + inputLine);
                 }
             }
         } catch (FileNotFoundException e) {
-            System.out.println(filename + " not found");
+            System.out.println(filename + " not found.");
             System.exit(0);
         } catch (IOException ioe) {
-            ioe.printStackTrace();
+            System.out.println("Error reading orders file: " + ioe.getMessage());
             System.exit(1);
         }
     }
