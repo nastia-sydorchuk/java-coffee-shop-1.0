@@ -29,39 +29,43 @@ public class Menu {
                     System.err.println("Skipping invalid menu item:" + e.getMessage());
                 }
             }
+        } catch (IOException e) {
+            System.err.println("Error reading menu file: " + e.getMessage());
+        }
+    }
 
     private void processMenuLine(String line) throws InvalidMenuItemException {
-                if (line.trim().isEmpty()) {
-                    throw new InvalidMenuItemException("Empty line found in file.");
-                }
-
-                String[] parts = line.split(",");
-                if (parts.length != 5) {
-                    throw new InvalidMenuItemException("Skipping invalid line (expected 5 fields): " + line);
-                }
-
-                String id = parts[0].trim();
-                String name = parts[1].trim();
-                String categoryStr = parts[2].trim();
-                String priceStr = parts[3].trim();
-                String description = parts[4].trim();
-
-                try{
-                    double price = Double.parseDouble(priceStr);
-                    Category category = Category.fromString(categoryStr);
-                    
-                    if (items.containsKey(id)) {
-                        throw new InvalidMenuItemException("Duplicate MenuItem ID found (" + id + "). Skipping duplicate.");
-                    }
-
-                    MenuItem menuItem = new MenuItem(id, name, category, price, description);
-                    items.put(id, menuItem);
-            } catch (NumberFormatException e) {
-                throw new InvalidMenuItemException("Invalid price format for menu item ID " + id + ": " + priceStr);
-            } catch (IllegalArgumentException e) {
-                throw new InvalidMenuItemException("Invalid category for menu item ID " + id + ": " + categoryStr);
-            }
+        if (line.trim().isEmpty()) {
+            throw new InvalidMenuItemException("Empty line found in file.");
         }
+
+        String[] parts = line.split(",");
+        if (parts.length != 5) {
+            throw new InvalidMenuItemException("Skipping invalid line (expected 5 fields): " + line);
+        }
+
+        String id = parts[0].trim();
+        String name = parts[1].trim();
+        String categoryStr = parts[2].trim();
+        String priceStr = parts[3].trim();
+        String description = parts[4].trim();
+
+        try{
+            double price = Double.parseDouble(priceStr);
+            Category category = Category.fromString(categoryStr);
+            
+            if (items.containsKey(id)) {
+                throw new InvalidMenuItemException("Duplicate MenuItem ID found (" + id + "). Skipping duplicate.");
+            }
+
+            MenuItem menuItem = new MenuItem(id, name, category, price, description);
+            items.put(id, menuItem);
+        } catch (NumberFormatException e) {
+            throw new InvalidMenuItemException("Invalid price format for menu item ID " + id + ": " + priceStr);
+        } catch (IllegalArgumentException e) {
+            throw new InvalidMenuItemException("Invalid category for menu item ID " + id + ": " + categoryStr);
+        }
+    }
         
     public static MenuItem getMenuItem(String id) {
         if (id == null || id.isEmpty()) {
