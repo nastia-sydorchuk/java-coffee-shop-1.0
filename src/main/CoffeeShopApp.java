@@ -80,9 +80,13 @@ public class CoffeeShopApp extends JFrame {
                         .append(String.format("%.2f", item.getPrice()))
                         .append("\n");
         }
+        double totalAfterDiscount = Discount.applyDiscount(orderManager.getCategoryCount(), total);
         
-        orderDetails.append("Total: £")
-                    .append(String.format("%.2f", total));
+        orderDetails.append("Total before discount: £")
+                    .append(String.format("%.2f", total))
+                    .append("\n");
+        orderDetails.append("Total after discount: £")
+                .append(String.format("%.2f", totalAfterDiscount));
         
         orderSummaryArea.setText(orderDetails.toString());
     }
