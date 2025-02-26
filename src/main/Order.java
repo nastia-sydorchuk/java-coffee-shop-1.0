@@ -69,10 +69,6 @@ public void validateOrderID() {
 	}
 }
 
-public double calculateTotal() {
-    return item.getPrice(); // to be changed
-}
-
 public static Order parseOrderFromLine(String line) {
     String[] parts = line.split(",");
 
