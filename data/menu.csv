@@ -18,3 +18,7 @@ S001,Granola Bar,Snack,1.50,"Healthy granola bar with oats and honey."
 S002,Fruit Salad,Snack,2.00,"A mix of seasonal fresh fruits."
 B007,Hot Chocolate,Beverage,3.20,"Warm and comforting hot chocolate topped with marshmallows."
 F007,Avocado Toast,Food,4.00,"Toasted bread topped with mashed avocado and a sprinkle of salt."
+B008,Caramel Latte,Beverage,,"Missing price field."            
+F008,,Food,5.50,"Missing item name."                           
+D005,Chocolate Donut,Dessert,abc,"Invalid price format." 
+S003,Fruit Smoothie,Snack,3.00  

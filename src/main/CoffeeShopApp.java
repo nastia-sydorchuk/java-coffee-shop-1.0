@@ -19,80 +19,48 @@ public class CoffeeShopApp extends JFrame {
     private JTextArea orderSummaryArea;
     
     public CoffeeShopApp() {
-        
-    	menu = new Menu();
+        menuListModel = new DefaultListModel<>(); 
+        menu = new Menu(menuListModel);            
+    
         String ordersFilePath = "./data/orders.csv";
         orderManager = new OrderManager(ordersFilePath);
-    	
+    
         setTitle("Watt a Brew! Order System");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(500, 400);
         setLocationRelativeTo(null);
-        initComponents();
-        
+        initComponents();                         
     }
     
     private void initComponents() {
-        menuListModel = new DefaultListModel<>();
-        loadMenuItemsFromFile();
-
-        menuList = new JList<>(menuListModel);
+        menuList = new JList<>(menuListModel); 
         menuList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         JScrollPane menuScrollPane = new JScrollPane(menuList);
         menuScrollPane.setBorder(BorderFactory.createTitledBorder("Menu Items"));
-        
+    
         orderButton = new JButton("Place Order");
         orderButton.addActionListener((ActionEvent e) -> {
-            List<MenuItem> selectedValues = new ArrayList<MenuItem>();
-            selectedValues.add(menuList.getSelectedValue());
-            orderManager.placeOrder("CUST0001", selectedValues, false);
-            placeOrder();
+            List<MenuItem> selectedValues = new ArrayList<>(menuList.getSelectedValuesList());
+            if (!selectedValues.isEmpty()) {
+                orderManager.placeOrder("CUST0001", selectedValues, false);
+                placeOrder();
+            }
         });
-        
+    
         orderSummaryArea = new JTextArea(8, 40);
         orderSummaryArea.setEditable(false);
         JScrollPane orderScrollPane = new JScrollPane(orderSummaryArea);
         orderScrollPane.setBorder(BorderFactory.createTitledBorder("Order Summary"));
-        
+    
         JPanel panel = new JPanel(new BorderLayout());
         panel.add(menuScrollPane, BorderLayout.CENTER);
         panel.add(orderButton, BorderLayout.SOUTH);
-        
+    
         getContentPane().setLayout(new BorderLayout());
         getContentPane().add(panel, BorderLayout.CENTER);
         getContentPane().add(orderScrollPane, BorderLayout.SOUTH);
     }
     
-    private void loadMenuItemsFromFile() {
-        String filePath = "./data/menu.csv";
-        try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                if (line.trim().isEmpty()) continue;
-                String[] parts = line.split(",");
-                if (parts.length < 5) {
-                    System.err.println("Skipping invalid line: " + line);
-                    continue;
-                }
-                String id = parts[0].trim();
-                String name = parts[1].trim();
-                String categoryStr = parts[2].trim();
-                Category category = Category.fromString(categoryStr);
-                double price;
-                try {
-                    price = Double.parseDouble(parts[3].trim());
-                } catch (NumberFormatException e) {
-                    System.err.println("Invalid price for MenuItem with id " + id + ": " + parts[3]);
-                    continue;
-                }
-                String description = parts[4].trim();
-                MenuItem menuItem = new MenuItem(id, name, category, price, description);
-                menuListModel.addElement(menuItem);
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
     
     private void placeOrder() {
         List<MenuItem> selectedItems = menuList.getSelectedValuesList();
