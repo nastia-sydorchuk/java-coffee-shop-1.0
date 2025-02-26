@@ -65,6 +65,7 @@ public class OrderManager{
     }
 
     public void placeOrder(String customerId, List<MenuItem> selectedItems, boolean sequentialIdFlag) {
+        categoryCount = new HashMap<>();
         for (MenuItem item : selectedItems) {
             String orderID = generateOrderID(sequentialIdFlag);
             LocalDateTime timestamp = LocalDateTime.now();
