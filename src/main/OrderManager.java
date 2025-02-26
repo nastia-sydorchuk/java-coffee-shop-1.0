@@ -98,7 +98,7 @@ public class OrderManager{
                 String inputLine = scanner.nextLine();
                 if (inputLine.trim().isEmpty()) continue;
                 try {
-                    Order order = parseOrderFromLine(inputLine);
+                    Order order = Order.parseOrderFromLine(inputLine);
                     // only add if the order is valid
                     if (order != null) {
                         this.addOrder(order);
@@ -127,32 +127,6 @@ public class OrderManager{
             this.orders.put(id, o);
         } else {
             System.out.println("Order with ID " + o.getOrderID() + " already exists.");
-        }
-    }
-
-    public static Order parseOrderFromLine(String line) {
-        String[] parts = line.split(",");
-
-        try {
-            String orderID = parts[0].trim();
-            String customerID = parts[1].trim();
-            LocalDateTime timestamp = null;
-            try {
-                timestamp = LocalDateTime.parse(parts[2]);
-            } catch (Exception e) {
-                System.out.println("Invalid date format: " + e.getMessage());
-            }
-            MenuItem menuItem = Menu.getMenuItem(parts[3]);
-
-            return new Order(
-                    orderID,
-                    customerID,
-                    menuItem,
-                    timestamp
-            );
-        } catch (ArrayIndexOutOfBoundsException e) {
-            System.out.println("Not enough fields in line");
-            return null;
         }
     }
 }

@@ -73,6 +73,32 @@ public double calculateTotal() {
     return item.getPrice(); // to be changed
 }
 
+public static Order parseOrderFromLine(String line) {
+    String[] parts = line.split(",");
+
+    try {
+        String orderID = parts[0].trim();
+        String customerID = parts[1].trim();
+        LocalDateTime timestamp = null;
+        try {
+            timestamp = LocalDateTime.parse(parts[2]);
+        } catch (Exception e) {
+            System.out.println("Invalid date format: " + e.getMessage());
+        }
+        MenuItem menuItem = Menu.getMenuItem(parts[3]);
+
+        return new Order(
+                orderID,
+                customerID,
+                menuItem,
+                timestamp
+        );
+    } catch (ArrayIndexOutOfBoundsException e) {
+        System.out.println("Not enough fields in line");
+        return null;
+    }
+}
+
 //Return general CSV properties of an order
 public String toCSV() {
     return String.format("%s,%s,%s,%s", orderID, customerID, timestamp, item.getId());
