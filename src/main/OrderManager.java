@@ -6,19 +6,19 @@ import main.exceptions.InvalidMenuItemException;
 
 public class OrderManager{
     private Map<String, Order> orders;
+    private Map<Category, Integer> categoryCount = new HashMap<>();
     private static final String fileName = "./data/orders.csv";
 
     public OrderManager() {
         this.orders = new HashMap<>();
     }
-    
-    public OrderManager(String filepath) {
-        this.orders = new HashMap<>();
-        loadOrdersFromFile(filepath);
-    }
 
     public Map<String, Order> getOrdersMap() {
         return orders;
+    }
+
+    public Map<Category, Integer> getCategoryCount() {
+        return categoryCount;
     }
 
     public void setOrdersMap(Map<String, Order> orders) {
@@ -65,6 +65,7 @@ public class OrderManager{
     }
 
     public void placeOrder(String customerId, List<MenuItem> selectedItems, boolean sequentialIdFlag) {
+        categoryCount = new HashMap<>();
         for (MenuItem item : selectedItems) {
             String orderID = generateOrderID(sequentialIdFlag);
             LocalDateTime timestamp = LocalDateTime.now();
@@ -76,8 +77,9 @@ public class OrderManager{
                     timestamp
             );
             this.putOrder(order);
-            saveOrdersToFile();
+            categoryCount.put(item.getCategory(), categoryCount.getOrDefault(item.getCategory(), 0) + 1);
         }
+        saveOrdersToFile();
     }
 
     private void saveOrdersToFile() {
@@ -103,7 +105,7 @@ public class OrderManager{
                 String inputLine = scanner.nextLine();
                 if (inputLine.trim().isEmpty()) continue;
                 try {
-                    Order order = parseOrderFromLine(inputLine);
+                    Order order = Order.parseOrderFromLine(inputLine);
                     // only add if the order is valid
                     if (order != null) {
                         this.addOrder(order);
@@ -132,32 +134,6 @@ public class OrderManager{
             this.orders.put(id, o);
         } else {
             System.out.println("Order with ID " + o.getOrderID() + " already exists.");
-        }
-    }
-
-    public static Order parseOrderFromLine(String line) {
-        String[] parts = line.split(",");
-
-        try {
-            String orderID = parts[0].trim();
-            String customerID = parts[1].trim();
-            LocalDateTime timestamp = null;
-            try {
-                timestamp = LocalDateTime.parse(parts[2]);
-            } catch (Exception e) {
-                System.out.println("Invalid date format: " + e.getMessage());
-            }
-            MenuItem menuItem = Menu.getMenuItem(parts[3]);
-
-            return new Order(
-                    orderID,
-                    customerID,
-                    menuItem,
-                    timestamp
-            );
-        } catch (ArrayIndexOutOfBoundsException e) {
-            System.out.println("Not enough fields in line");
-            return null;
         }
     }
 }
