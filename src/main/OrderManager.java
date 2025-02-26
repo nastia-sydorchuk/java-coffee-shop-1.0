@@ -11,11 +11,6 @@ public class OrderManager{
     public OrderManager() {
         this.orders = new HashMap<>();
     }
-    
-    public OrderManager(String filepath) {
-        this.orders = new HashMap<>();
-        loadOrdersFromFile(filepath);
-    }
 
     public Map<String, Order> getOrdersMap() {
         return orders;

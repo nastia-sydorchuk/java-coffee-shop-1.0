@@ -23,7 +23,8 @@ public class CoffeeShopApp extends JFrame {
         menu = new Menu(menuListModel);            
     
         String ordersFilePath = "./data/orders.csv";
-        orderManager = new OrderManager(ordersFilePath);
+        orderManager = new OrderManager();
+        orderManager.loadOrdersFromFile(ordersFilePath);
     
         setTitle("Watt a Brew! Order System");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
