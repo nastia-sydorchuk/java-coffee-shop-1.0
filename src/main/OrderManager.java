@@ -6,6 +6,8 @@ import main.exceptions.InvalidMenuItemException;
 
 public class OrderManager{
     private Map<String, Order> orders;
+    private Map<Category, Integer> categoryCount = new HashMap<>();
+
     private static final String fileName = "./data/orders.csv";
 
     public OrderManager() {
@@ -71,8 +73,17 @@ public class OrderManager{
                     timestamp
             );
             this.putOrder(order);
-            saveOrdersToFile();
+            categoryCount.put(item.getCategory(), categoryCount.getOrDefault(item.getCategory(), 0) + 1);
         }
+        saveOrdersToFile();
+    }
+
+    public double calculateBill(List<MenuItem> selectedItems) {
+        double total = 0;
+        for (MenuItem item : selectedItems) {
+            total += item.getPrice();
+        }
+        return Discount.applyDiscount(categoryCount, total);
     }
 
     private void saveOrdersToFile() {
