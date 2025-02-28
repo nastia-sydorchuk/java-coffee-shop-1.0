@@ -1,5 +1,8 @@
 package main;
 import javax.swing.*;
+
+import main.exceptions.InvalidCustomerException;
+
 import java.awt.*;
 import java.awt.event.*;
 import java.io.BufferedReader;
@@ -15,6 +18,7 @@ public class CoffeeShopApp extends JFrame {
 
     private JList<MenuItem> menuList;
     private DefaultListModel<MenuItem> menuListModel;
+    private JTextField customerIdField;
     private JButton orderButton;
     private JTextArea orderSummaryArea;
     
@@ -38,13 +42,26 @@ public class CoffeeShopApp extends JFrame {
         menuList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         JScrollPane menuScrollPane = new JScrollPane(menuList);
         menuScrollPane.setBorder(BorderFactory.createTitledBorder("Menu Items"));
+        
+        customerIdField = new JTextField();
+        customerIdField.setEditable(true);
+        //JScrollPane customerIdScrollPane = new JScrollPane(customerIdField);
+        
+        customerIdField.setBorder(BorderFactory.createTitledBorder("Enter Customer ID"));
     
         orderButton = new JButton("Place Order");
         orderButton.addActionListener((ActionEvent e) -> {
+        	String customerID = readCustomerID();
             List<MenuItem> selectedValues = new ArrayList<>(menuList.getSelectedValuesList());
             if (!selectedValues.isEmpty()) {
-                orderManager.placeOrder("CUST0001", selectedValues, false);
-                placeOrder();
+            	try {
+            		orderManager.placeOrder(customerID, selectedValues, false);
+            		displayOrder();
+            		
+            	} catch(Exception exception) {
+            		System.err.println("Error: " + exception.getMessage());
+            	}
+            	
             }
         });
     
@@ -54,7 +71,8 @@ public class CoffeeShopApp extends JFrame {
         orderScrollPane.setBorder(BorderFactory.createTitledBorder("Order Summary"));
     
         JPanel panel = new JPanel(new BorderLayout());
-        panel.add(menuScrollPane, BorderLayout.CENTER);
+        panel.add(menuScrollPane, BorderLayout.NORTH);
+        panel.add(customerIdField, BorderLayout.CENTER);
         panel.add(orderButton, BorderLayout.SOUTH);
     
         getContentPane().setLayout(new BorderLayout());
@@ -62,8 +80,19 @@ public class CoffeeShopApp extends JFrame {
         getContentPane().add(orderScrollPane, BorderLayout.SOUTH);
     }
     
+    private String readCustomerID() throws InvalidCustomerException {
+		
+    	String customerID = customerIdField.getText();
+    	
+    	if (customerID == null) {
+    		throw new InvalidCustomerException("no customerID entered");
+    		
+    	}
+    	
+    	return customerID;
+    }
     
-    private void placeOrder() {
+    private void displayOrder() {
         List<MenuItem> selectedItems = menuList.getSelectedValuesList();
         if (selectedItems.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Please select at least one item.", "No Items Selected", JOptionPane.WARNING_MESSAGE);
