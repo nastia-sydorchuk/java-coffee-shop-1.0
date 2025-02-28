@@ -56,7 +56,7 @@ public class CoffeeShopApp extends JFrame {
             if (!selectedValues.isEmpty()) {
             	try {
             		orderManager.placeOrder(customerID, selectedValues, false);
-            		placeOrder();
+            		displayOrder();
             		
             	} catch(Exception exception) {
             		System.err.println("Error: " + exception.getMessage());
@@ -92,7 +92,7 @@ public class CoffeeShopApp extends JFrame {
     	return customerID;
     }
     
-    private void placeOrder() {
+    private void displayOrder() {
         List<MenuItem> selectedItems = menuList.getSelectedValuesList();
         if (selectedItems.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Please select at least one item.", "No Items Selected", JOptionPane.WARNING_MESSAGE);
