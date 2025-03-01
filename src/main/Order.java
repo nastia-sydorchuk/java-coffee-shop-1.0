@@ -1,7 +1,5 @@
 package main;
 import java.time.LocalDateTime;
-import java.util.List;
-
 import main.exceptions.InvalidCustomerException;
 import main.exceptions.InvalidOrderException;
 
@@ -59,7 +57,7 @@ public void validateCustomerID() {
 		throw new InvalidCustomerException("Customer ID is null");
 	}
 	else if (!this.customerID.matches("((^(?i)\\bCUST\\d{4}$)).*")){
-		throw new InvalidCustomerException("Customer ID does not follow expected format of cust followed by four digits");
+		throw new InvalidCustomerException("Customer ID does not follow expected format of 'CUST' followed by four digits (CUST####)");
 	}
 }
 
@@ -68,7 +66,7 @@ public void validateOrderID() {
 		throw new InvalidOrderException("Order ID is null");
 	}
 	else if (!this.orderID.matches("((^(?i)\\bORD\\d{4}$)).*")){
-		throw new InvalidOrderException("Order ID does not follow expected format of ord followed by four digits (ord####)");
+		throw new InvalidOrderException("Order ID does not follow expected format of 'ORD' followed by four digits (ORD####)");
 	}
 }
 
