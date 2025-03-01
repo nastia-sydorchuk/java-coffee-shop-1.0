@@ -53,22 +53,14 @@ public class CoffeeShopApp extends JFrame {
         headerPanel.add(titleLabel);
     
         menuList = new JList<>(menuListModel);
-        menuList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
-        menuList.setCellRenderer(new DefaultListCellRenderer() {
-            @Override
-            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
-                JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-                
-                if (value instanceof MenuItem) {
-                    MenuItem item = (MenuItem) value;
-                    label.setText(item.getName() + " - £" + String.format("%.2f", item.getPrice()));
-    
-                    String category = item.getCategory().toString().toLowerCase();
-                    ImageIcon icon = getCategoryIcon(category);
-                    label.setIcon(icon);
-                    label.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
+        menuList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        menuList.setCellRenderer(new MenuItemRenderer());
+        menuList.addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                MenuItem selectedItem = menuList.getSelectedValue();
+                if (selectedItem != null) {
+                    displayItemDescription(selectedItem);
                 }
-                return label;
             }
         });
     
@@ -83,12 +75,12 @@ public class CoffeeShopApp extends JFrame {
         customerIdLabel.setFont(new Font("Arial", Font.BOLD, 16));
         customerIdLabel.setForeground(new Color(7, 23, 55));
     
-        customerIdField = new JTextField(); 
+        customerIdField = new JTextField();
         customerIdField.setFont(new Font("Arial", Font.PLAIN, 16));
-        customerIdField.setPreferredSize(new Dimension(180, 40)); 
+        customerIdField.setPreferredSize(new Dimension(180, 40));
         customerIdField.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(7, 23, 55), 2), 
-            BorderFactory.createEmptyBorder(5, 10, 5, 10) 
+            BorderFactory.createLineBorder(new Color(7, 23, 55), 2),
+            BorderFactory.createEmptyBorder(5, 10, 5, 10)
         ));
     
         ((AbstractDocument) customerIdField.getDocument()).setDocumentFilter(new NumericFilter());
@@ -142,9 +134,21 @@ public class CoffeeShopApp extends JFrame {
                 displayError("An unexpected error occurred. Please try again.");
             }
         });
-        customerOrderPanel.add(customerIdLabel); 
+        customerOrderPanel.add(customerIdLabel);
         customerOrderPanel.add(customerIdField);
         customerOrderPanel.add(orderButton);
+    
+        JPanel descriptionPanel = new JPanel();
+        descriptionPanel.setBackground(Color.WHITE);
+        descriptionPanel.setLayout(new BorderLayout());
+        descriptionPanel.setBorder(BorderFactory.createTitledBorder("Item Description"));
+    
+        itemDescriptionLabel = new JLabel("Select an item to see details.");
+        itemDescriptionLabel.setFont(new Font("Arial", Font.ITALIC, 14));
+        itemDescriptionLabel.setForeground(new Color(50, 50, 50));
+        itemDescriptionLabel.setHorizontalAlignment(JLabel.CENTER);
+    
+        descriptionPanel.add(itemDescriptionLabel, BorderLayout.CENTER);
     
         orderSummaryArea = new JTextArea(8, 40);
         orderSummaryArea.setEditable(false);
@@ -161,19 +165,17 @@ public class CoffeeShopApp extends JFrame {
         centerPanel.add(menuScrollPane);
         centerPanel.add(Box.createVerticalStrut(15));
         centerPanel.add(customerOrderPanel);
-        centerPanel.add(Box.createVerticalStrut(15));
+        centerPanel.add(Box.createVerticalStrut(10));
+        centerPanel.add(descriptionPanel);
+        centerPanel.add(Box.createVerticalStrut(10));
     
         getContentPane().setLayout(new BorderLayout());
         getContentPane().add(headerPanel, BorderLayout.NORTH);
         getContentPane().add(centerPanel, BorderLayout.CENTER);
         getContentPane().add(orderScrollPane, BorderLayout.SOUTH);
     }
-
-    private ImageIcon getCategoryIcon(String category) {
-        String path = "./data/icons/" + category + ".png";
-        ImageIcon icon = new ImageIcon(path);
-        return new ImageIcon(icon.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH));
-    }
+    
+    private JLabel itemDescriptionLabel;
     
     private String readCustomerID() throws InvalidCustomerException {
 
@@ -215,6 +217,10 @@ public class CoffeeShopApp extends JFrame {
     
         orderSummaryArea.setForeground(Color.BLACK);
         orderSummaryArea.setText(orderDetails.toString());
+    }
+
+    private void displayItemDescription(MenuItem item) {
+        itemDescriptionLabel.setText("<html><b>" + item.getName() + ":</b> " + item.getDescription() + "</html>");
     }
 
     private void displayError(String errorMessage) {
