@@ -54,12 +54,13 @@ public class CoffeeShopApp extends JFrame {
         headerPanel.add(titleLabel);
     
         menuList = new JList<>(menuListModel);
-        menuList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        menuList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         menuList.setCellRenderer(new MenuItemRenderer());
         menuList.addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
-                MenuItem selectedItem = menuList.getSelectedValue();
-                if (selectedItem != null) {
+                int leadIndex = menuList.getLeadSelectionIndex();
+                if (leadIndex >= 0) {
+                    MenuItem selectedItem = menuList.getModel().getElementAt(leadIndex);
                     displayItemDescription(selectedItem);
                 }
             }
@@ -115,17 +116,21 @@ public class CoffeeShopApp extends JFrame {
     
         orderButton.addActionListener((ActionEvent e) -> {
             try {
-                String customerID = customerIDsGenerator.generateCustomerID();
+                String customerID = readCustomerID();
                 List<MenuItem> selectedValues = new ArrayList<>(menuList.getSelectedValuesList());
-    
+
                 if (selectedValues.isEmpty()) {
                     displayError("Please select at least one menu item.");
                     return;
                 }
-    
-                orderManager.placeOrder(customerID, selectedValues, false);
+        
+                for (MenuItem item : selectedValues) {
+                    List<MenuItem> singleItemOrder = new ArrayList<>();
+                    singleItemOrder.add(item);
+                    orderManager.placeOrder(customerID, singleItemOrder, false);
+                }
                 displayOrder(selectedValues, customerID);
-    
+                
             } catch (InvalidCustomerException ex) {
                 System.err.println("InvalidCustomerException: " + ex.getMessage());
                 displayError(ex.getMessage());
