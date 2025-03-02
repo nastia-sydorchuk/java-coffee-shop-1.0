@@ -12,6 +12,7 @@ public class CoffeeShopApp extends JFrame {
 
     private static OrderManager orderManager;
     private static Menu menu;
+    private static CustomerIDsGenerator customerIDsGenerator;
 
     private JList<MenuItem> menuList;
     private DefaultListModel<MenuItem> menuListModel;
@@ -21,12 +22,12 @@ public class CoffeeShopApp extends JFrame {
     
     public CoffeeShopApp() {
         menuListModel = new DefaultListModel<>(); 
-        menu = new Menu(menuListModel);            
-    
-        String ordersFilePath = "./data/orders.csv";
+        menu = new Menu(menuListModel);
+
         orderManager = new OrderManager();
-        orderManager.loadOrdersFromFile(ordersFilePath);
-    
+        orderManager.loadOrdersFromFile();
+        customerIDsGenerator = new CustomerIDsGenerator(orderManager.getCustomerIDs());
+
         setTitle("Watt a Brew! Order System");
         setSize(800, 600); 
         // this will prevent the window from being resized and being to small
@@ -114,7 +115,7 @@ public class CoffeeShopApp extends JFrame {
     
         orderButton.addActionListener((ActionEvent e) -> {
             try {
-                String customerID = readCustomerID();
+                String customerID = customerIDsGenerator.generateCustomerID();
                 List<MenuItem> selectedValues = new ArrayList<>(menuList.getSelectedValuesList());
     
                 if (selectedValues.isEmpty()) {
