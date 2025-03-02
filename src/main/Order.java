@@ -14,10 +14,8 @@ public Order(String orderID, String customerID, MenuItem item, LocalDateTime tim
     this.customerID = customerID;
     this.item = item;
     this.timestamp = timestamp;
-    item.validateID();
     this.validateCustomerID();
     this.validateOrderID();
-    
 }
 
 public String getOrderID(){

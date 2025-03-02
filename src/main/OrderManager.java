@@ -6,11 +6,15 @@ import main.exceptions.InvalidMenuItemException;
 
 public class OrderManager{
     private Map<String, Order> orders;
-    private Map<Category, Integer> categoryCount = new HashMap<>();
-    private static final String fileName = "./data/orders.csv";
+    private Map<Category, Integer> categoryCount; // Stores count of how many times each category was ordered : category - number of times it has been ordered
+    private final Set<String> customerIDs; // Stores sorted unique existing IDs
+
+    private final String filename = "./data/orders.csv";
 
     public OrderManager() {
         this.orders = new HashMap<>();
+        this.categoryCount = new HashMap<>();
+        this.customerIDs = new TreeSet<>();
     }
 
     public Map<String, Order> getOrdersMap() {
@@ -19,6 +23,10 @@ public class OrderManager{
 
     public Map<Category, Integer> getCategoryCount() {
         return categoryCount;
+    }
+
+    public Set<String> getCustomerIDs() {
+        return customerIDs;
     }
 
     public void setOrdersMap(Map<String, Order> orders) {
@@ -46,7 +54,7 @@ public class OrderManager{
     	if (this.getOrdersMap().size() >= 10000) {
     		throw new IllegalStateException("cannot generate new ID, ID number would exceed the amount that can be stored in the ID number format");
     	}
-    	
+
     	do {
     		if (idGenerationFlag) {
     			ordID = String.format("%04d", idNum);
@@ -77,19 +85,20 @@ public class OrderManager{
                     timestamp
             );
             this.putOrder(order);
+            // updates categoryCount for selected item category - setting either to 0 by default or incrementing
             categoryCount.put(item.getCategory(), categoryCount.getOrDefault(item.getCategory(), 0) + 1);
         }
         saveOrdersToFile();
     }
 
     private void saveOrdersToFile() {
-        try(BufferedWriter writer = new BufferedWriter(new FileWriter(fileName))) {
+        try(BufferedWriter writer = new BufferedWriter(new FileWriter(filename))) {
             for (Order o : orders.values()) {
                 writer.write(o.toCSV());
                 writer.newLine();
             }
         } catch (FileNotFoundException e) {
-            System.out.println(fileName + " not found");
+            System.out.println(filename + " not found");
             System.exit(0);
         } catch (IOException e) {
             e.printStackTrace();
@@ -98,7 +107,7 @@ public class OrderManager{
     }
 
     // populate orders with data from the file
-    public void loadOrdersFromFile(String filename) {
+    public void loadOrdersFromFile() {
         File file = new File(filename);
         try (Scanner scanner = new Scanner(file)) {
             while (scanner.hasNextLine()) {
@@ -109,6 +118,7 @@ public class OrderManager{
                     // only add if the order is valid
                     if (order != null) {
                         this.addOrder(order);
+                        this.extractCustomerID(order);
                     } else {
                         System.out.println("Skipping invalid order line: " + inputLine);
                     }
@@ -125,6 +135,12 @@ public class OrderManager{
             System.out.println("Error reading orders file: " + ioe.getMessage());
             System.exit(1);
         }
+    }
+
+    // Extract customer ID from order
+    public void extractCustomerID(Order order) {
+        String customerID = order.getCustomerID();
+        customerIDs.add(customerID);
     }
 
     public void addOrder(Order o) {
