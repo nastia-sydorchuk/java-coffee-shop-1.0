@@ -71,5 +71,21 @@ class OrderManagerTest {
 		assertTrue(ordersMap.get("ord0002").getItem().getId() == menuItem3.getId());
 		
 	}
+	
+	
+	@Test
+	void addOrderTest() {
+		
+		LocalDateTime timeStamp = LocalDateTime.now();
+		MenuItem menuItem = new MenuItem("A100", null, null, 9.99, null); 
+		
+		Order testOrder = new Order("ord1000", "cust1000", menuItem, timeStamp);
+		String orderID = testOrder.getOrderID();
+		
+		orderManager.addOrder(testOrder);
+		
+		assertEquals(orderManager.getOrder(orderID), testOrder);
+		
+	}
 
 }

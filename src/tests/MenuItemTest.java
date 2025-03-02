@@ -1,0 +1,67 @@
+package tests;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.Test;
+
+import main.Category;
+import main.MenuItem;
+
+class MenuItemTest {
+
+	@Test
+	void testIdValidation() {
+		// valid ID
+		String validId = "A001";
+		// invalid IDs
+		String itemId4Digits = "A0001";
+		String itemId2Digits = "A01";
+		String itemId2Leters = "AA001";
+		
+		String name = "name";
+		String description = "description";
+		
+		MenuItem testItem;
+		
+		try {
+			testItem = new MenuItem(validId, name, Category.BEVERAGE, 1.00, description);
+		} catch (IllegalArgumentException e) {
+			fail(e.getMessage());
+		}
+		
+		try {
+			testItem = new MenuItem(itemId4Digits, name, Category.BEVERAGE, 1.00, description);
+			fail("no exception thrown");
+		} catch (IllegalArgumentException e) {
+			
+		}
+		
+		try {
+			testItem = new MenuItem(itemId2Digits, name, Category.BEVERAGE, 1.00, description);
+			fail("no exception thrown");
+		} catch (IllegalArgumentException e) {
+			
+		}
+		
+		try {
+			testItem = new MenuItem(itemId2Leters, name, Category.BEVERAGE, 1.00, description);
+			fail("no exception thrown");
+		} catch (IllegalArgumentException e) {
+			
+		}
+		
+		
+	}
+	
+	@Test
+	void testToString() {
+		
+		MenuItem testItem = new MenuItem("A001", "name", Category.BEVERAGE, 1.00, null);
+		
+		String itemToString = testItem.toString();
+		String itemString = "name (£1.00)";
+		
+		assertEquals(itemToString, itemString);	
+	}
+
+}
