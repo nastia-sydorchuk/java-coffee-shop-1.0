@@ -250,15 +250,20 @@ public class CoffeeShopApp extends JFrame {
     }
     
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(new Runnable(){
-            public void run() {
-                new CoffeeShopApp().setVisible(true);
-            }
-        });
-        
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            System.out.println("Generating report...");
-            ReportGenerator.generateSummaryReport(menu.getMenuMap(), orderManager.getOrdersMap());
-        }));
+        try {
+            SwingUtilities.invokeLater(new Runnable() {
+                public void run() {
+                    new CoffeeShopApp().setVisible(true);
+                }
+            });
+    
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                System.out.println("Generating report...");
+                ReportGenerator.generateSummaryReport(menu.getMenuMap(), orderManager.getOrdersMap());
+            }));
+        } catch (Exception e) {
+            System.err.println("An unexpected error occurred: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 }
