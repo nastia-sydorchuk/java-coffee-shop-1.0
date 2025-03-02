@@ -16,16 +16,26 @@ public class CoffeeShopApp extends JFrame {
 
     private JList<MenuItem> menuList;
     private DefaultListModel<MenuItem> menuListModel;
-    private JTextField customerIdField;
+    private JTextField customerIdField; 
     private JButton orderButton;
     private JTextArea orderSummaryArea;
     
     public CoffeeShopApp() {
         menuListModel = new DefaultListModel<>(); 
-        menu = new Menu(menuListModel);
-
+        
+        try{
+            menu = new Menu(menuListModel);
+        } catch (Exception e) {
+            displayError("Error loading menu: " + e.getMessage());
+        }
+        
         orderManager = new OrderManager();
-        orderManager.loadOrdersFromFile();
+        try{
+            orderManager.loadOrdersFromFile();
+        } catch (Exception e) {
+            displayError("Error loading orders: " + e.getMessage());
+        }
+
         customerIDsGenerator = new CustomerIDsGenerator(orderManager.getCustomerIDs());
 
         setTitle("Watt a Brew! Order System");
