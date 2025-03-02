@@ -35,7 +35,7 @@ public class CoffeeShopApp extends JFrame {
         } catch (Exception e) {
             displayError("Error loading orders: " + e.getMessage());
         }
-
+        
         customerIDsGenerator = new CustomerIDsGenerator(orderManager.getCustomerIDs());
 
         setTitle("Watt a Brew! Order System");
@@ -221,15 +221,20 @@ public class CoffeeShopApp extends JFrame {
                         .append(String.format("%.2f", item.getPrice()))
                         .append("\n");
         }
-        double totalAfterDiscount = Discount.applyDiscount(orderManager.getCategoryCount(), total);
-        
-        orderDetails.append("Total before discount: £")
+
+        try{
+            double totalAfterDiscount = Discount.applyDiscount(orderManager.getCategoryCount(), total);
+            orderDetails.append("Total before discount: £")
                     .append(String.format("%.2f", total))
                     .append("\n");
         orderDetails.append("Total after discount: £")
                 .append(String.format("%.2f", totalAfterDiscount));
         
         orderSummaryArea.setText(orderDetails.toString());
+        } catch (Exception e) {
+            displayError("Error calculating discount: " + e.getMessage());
+            return;
+        }
     
         orderSummaryArea.setForeground(Color.BLACK);
         orderSummaryArea.setText(orderDetails.toString());
