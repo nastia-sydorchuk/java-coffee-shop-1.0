@@ -20,8 +20,6 @@ class OrderManagerTest {
 	
 	private OrderManager orderManager;
 	
-	//private Order order;
-	
 	@BeforeEach
 	public void setUp() {
 		orderManager = new OrderManager();
