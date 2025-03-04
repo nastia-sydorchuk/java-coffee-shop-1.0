@@ -54,6 +54,31 @@ class MenuItemTest {
 	}
 	
 	@Test
+	void testGetAndSetMethods() {
+		
+		MenuItem testItem = new MenuItem("A001", null, Category.BEVERAGE, 0.00, null);
+		
+		String setID = "A002";
+		String setName = "Name";
+		Category setCategory = Category.FOOD;
+		double setPrice = 1.00;
+		String setDescription = "description";
+		
+		testItem.setId(setID);
+		testItem.setName(setName);
+		testItem.setCategory(setCategory);
+		testItem.setPrice(setPrice);
+		testItem.setDescription(setDescription);
+		
+		assertEquals(testItem.getId(), setID);
+		assertEquals(testItem.getName(), setName);
+		assertEquals(testItem.getCategory(), setCategory);
+		assertEquals(testItem.getPrice(), setPrice);
+		assertEquals(testItem.getDescription(), setDescription);
+		
+	}
+	
+	@Test
 	void testToString() {
 		
 		MenuItem testItem = new MenuItem("A001", "name", Category.BEVERAGE, 1.00, null);
