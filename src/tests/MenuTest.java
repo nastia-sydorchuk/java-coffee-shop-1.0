@@ -29,7 +29,7 @@ class MenuTest {
 	}
 	
 	@Test
-	void addRemageAndGetItemTest() {
+	void addRemoveAndGetItemTest() {
 		
 		String itemID = "A001";
 		String itemName = "Test Item Name";
