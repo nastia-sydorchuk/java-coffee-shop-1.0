@@ -147,7 +147,7 @@ class OrderTest {
 	
 	
 	@Test
-	public void testPargeOrderFromLine() {
+	public void testParseOrderFromLine() {
 		
 		String validOrdID = "ord1000";
 		String validCustID = "cust1000";
@@ -155,9 +155,13 @@ class OrderTest {
 		
 		DefaultListModel<MenuItem> menuListModel = new DefaultListModel<>(); ; 
 		Menu menu = new Menu(menuListModel);
+		menu.loadMenuItems("data/menu.CSV");
 		
-		MenuItem testItem = menu.getMenuItem(validItemID);
-		
+		try {
+			MenuItem testItem = menu.getMenuItem(validItemID);
+		} catch (Exception e){
+			fail(e.getMessage());
+		}
 		LocalDateTime timestamp = LocalDateTime.now();	
 		
 		Order testOrder = new Order(validOrdID, validCustID, testItem, timestamp);

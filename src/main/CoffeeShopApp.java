@@ -22,7 +22,9 @@ public class CoffeeShopApp extends JFrame {
     public CoffeeShopApp() {
         menuListModel = new DefaultListModel<>(); 
         menu = new Menu(menuListModel);
-        menu.loadMenuItems();
+        
+        String filePath = "data/menu-with-errors.csv";
+        menu.loadMenuItems(filePath);
 
         orderManager = new OrderManager();
         orderManager.loadOrdersFromFile();
