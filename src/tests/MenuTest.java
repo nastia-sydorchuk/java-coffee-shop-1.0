@@ -93,5 +93,27 @@ class MenuTest {
 			
 		}
 	}
+	
+	@Test
+	void loadMenuItemsFromCsvTest() {
+		String filePath = "data/menu.CSV";
+		try {
+			menu.loadMenuItems(filePath);
+		} catch (Exception e) {
+			fail(e.getMessage());
+		}
+		
+	}
+	
+	@Test
+	void loadMenuItemsFromCsvWithInvalidItemsTest() {
+		String filePath = "data/menu-with-errors.CSV";
+		try {
+			menu.loadMenuItems(filePath);
+		} catch (Exception e) {
+			fail(e.getMessage());
+		}
+		
+	}
 
 }
