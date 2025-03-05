@@ -32,8 +32,8 @@ public class Menu {
         return menuItem;
     }
 
-    public void loadMenuItems() {
-        String filePath = "data/menu-with-errors.csv";
+    public void loadMenuItems(String filePath) {
+        //String filePath = "data/menu-with-errors.csv";
 
         try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
             String line;
@@ -83,8 +83,14 @@ public class Menu {
             throw new InvalidMenuItemException("Skipping invalid menu item: Duplicate MenuItem ID (" + id + ") found.");
         }
 
-        MenuItem menuItem = new MenuItem(id, name, category, price, description);
-        addMenuItem(menuItem);
+        try {
+        	MenuItem menuItem = new MenuItem(id, name, category, price, description);
+        	addMenuItem(menuItem);
+        } catch (IllegalArgumentException e) {
+        	System.err.println("Error ID Validation Failed: " + e.getMessage());
+        } catch (InvalidMenuItemException e) {
+        	System.err.println("Error adding MenuItem to Menu: " + e.getMessage());
+        }
     }
 
     public void addMenuItem(MenuItem menuItem) {
