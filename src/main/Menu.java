@@ -33,7 +33,7 @@ public class Menu {
     }
 
     public void loadMenuItems() {
-        String filePath = "data/menu.csv";
+        String filePath = "data/menu-with-errors.csv";
 
         try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
             String line;

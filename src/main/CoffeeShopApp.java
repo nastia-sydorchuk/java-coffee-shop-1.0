@@ -84,25 +84,15 @@ public class CoffeeShopApp extends JFrame {
         orderButton.setPreferredSize(new Dimension(200, 40));
     
         orderButton.addActionListener((ActionEvent e) -> {
-            try {
-                String customerID = customerIDsGenerator.generateCustomerID();
-                List<MenuItem> selectedValues = new ArrayList<>(menuList.getSelectedValuesList());
+            String customerID = customerIDsGenerator.generateCustomerID();
+            List<MenuItem> selectedValues = new ArrayList<>(menuList.getSelectedValuesList());
 
-                if (selectedValues.isEmpty()) {
-                    displayError("Please select at least one menu item.");
-                    return;
-                }
-                orderManager.placeOrder(customerID, selectedValues, false);
-                displayOrder(selectedValues);
-                
-            } catch (InvalidCustomerException ex) {
-                System.err.println("InvalidCustomerException: " + ex.getMessage());
-                displayError(ex.getMessage());
-            } catch (Exception ex) {
-                System.err.println("Unexpected error: " + ex.getMessage());
-                ex.printStackTrace();
-                displayError("An unexpected error occurred. Please try again.");
+            if (selectedValues.isEmpty()) {
+                displayError("Please select at least one menu item.");
+                return;
             }
+            orderManager.placeOrder(customerID, selectedValues, false);
+            displayOrder(selectedValues);
         });
         customerOrderPanel.add(orderButton);
     
