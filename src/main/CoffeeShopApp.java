@@ -23,7 +23,7 @@ public class CoffeeShopApp extends JFrame {
         menuListModel = new DefaultListModel<>(); 
         menu = new Menu(menuListModel);
         
-        String filePath = "data/menu-with-errors.csv";
+        String filePath = "data/menu.csv";
         menu.loadMenuItems(filePath);
 
         orderManager = new OrderManager();
@@ -154,20 +154,15 @@ public class CoffeeShopApp extends JFrame {
                         .append("\n");
         }
 
-        try{
-            double totalAfterDiscount = Discount.applyDiscount(orderManager.getCategoryCount(), total);
-            orderDetails.append("Total before discount: £")
-                    .append(String.format("%.2f", total))
-                    .append("\n");
-            orderDetails.append("Total after discount: £")
-                .append(String.format("%.2f", totalAfterDiscount));
+        double totalAfterDiscount = Discount.applyDiscount(orderManager.getCategoryCount(), total);
+        orderDetails.append("Total before discount: £")
+                .append(String.format("%.2f", total))
+                .append("\n");
+        orderDetails.append("Total after discount: £")
+            .append(String.format("%.2f", totalAfterDiscount));
         
         orderSummaryArea.setText(orderDetails.toString());
-        } catch (Exception e) {
-            displayError("Error calculating discount: " + e.getMessage());
-            return;
-        }
-    
+
         orderSummaryArea.setForeground(Color.BLACK);
         orderSummaryArea.setText(orderDetails.toString());
     }

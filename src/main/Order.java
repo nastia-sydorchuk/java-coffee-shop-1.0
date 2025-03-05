@@ -90,8 +90,8 @@ public class Order{
         } catch (InvalidOrderException invalidOrderException) {
             System.err.println("InvalidOrderException: " + invalidOrderException.getMessage());
             return null;
-        } catch (InvalidCustomerException ex) {
-            System.err.println("InvalidCustomerException: " + ex.getMessage());
+        } catch (InvalidCustomerException invalidCustomerException) {
+            System.err.println("InvalidCustomerException: " + invalidCustomerException.getMessage());
             return null;
         } catch (InvalidMenuItemException e) {
             System.err.println("Skipping order (menu item not found) " + parts[3] );

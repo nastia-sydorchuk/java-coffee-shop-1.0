@@ -1,16 +1,17 @@
 package main;
+import main.exceptions.InvalidCustomerException;
+import main.exceptions.InvalidOrderException;
+
 import java.io.*;
 import java.time.LocalDateTime;
 import java.util.*;
-import main.exceptions.InvalidMenuItemException;
-import main.exceptions.InvalidOrderException;
 
 public class OrderManager{
     private Map<String, Order> orders;
     private Map<Category, Integer> categoryCount; // Stores count of how many times each category was ordered : category - number of times it has been ordered
     private final Set<String> customerIDs; // Stores sorted unique existing IDs
 
-    private final String filename = "./data/orders.csv";
+    private final String filename = "./data/orders-with-errors.csv";
 
     public OrderManager() {
         this.orders = new HashMap<>();
@@ -76,28 +77,30 @@ public class OrderManager{
     public void placeOrder(String customerId, List<MenuItem> selectedItems, boolean sequentialIdFlag) {
         categoryCount = new HashMap<>();
         for (MenuItem item : selectedItems) {
-            String orderID = generateOrderID(sequentialIdFlag);
-            LocalDateTime timestamp = LocalDateTime.now();
+            try {
+                String orderID = generateOrderID(sequentialIdFlag);
+                LocalDateTime timestamp = LocalDateTime.now();
 
-            Order order = new Order(
-                    orderID,
-                    customerId,
-                    item,
-                    timestamp
-            );
-            this.putOrder(order);
-            // updates categoryCount for selected item category - setting either to 0 by default or incrementing
-            categoryCount.put(item.getCategory(), categoryCount.getOrDefault(item.getCategory(), 0) + 1);
+                Order order = new Order(
+                        orderID,
+                        customerId,
+                        item,
+                        timestamp
+                );
+                this.putOrder(order);
+                // updates categoryCount for selected item category - setting either to 0 by default or incrementing
+                categoryCount.put(item.getCategory(), categoryCount.getOrDefault(item.getCategory(), 0) + 1);
+                saveOrderToFile(order);
+            } catch (InvalidOrderException | InvalidCustomerException invalidOrderException) {
+                System.err.println("Order not placed: " + invalidOrderException.getMessage());
+            }
         }
-        saveOrdersToFile();
     }
 
-    private void saveOrdersToFile() {
-        try(BufferedWriter writer = new BufferedWriter(new FileWriter(filename))) {
-            for (Order o : orders.values()) {
-                writer.write(o.toCSV());
-                writer.newLine();
-            }
+    private void saveOrderToFile(Order o) {
+        try(BufferedWriter writer = new BufferedWriter(new FileWriter(filename, true))) {
+            writer.write(o.toCSV());
+            writer.newLine();
         } catch (FileNotFoundException e) {
             System.out.println(filename + " not found");
             System.exit(0);
