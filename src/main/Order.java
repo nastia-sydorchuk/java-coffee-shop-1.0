@@ -1,6 +1,10 @@
 package main;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
+import java.util.Arrays;
+
 import main.exceptions.InvalidCustomerException;
+import main.exceptions.InvalidMenuItemException;
 import main.exceptions.InvalidOrderException;
 
 public class Order{
@@ -74,12 +78,7 @@ public static Order parseOrderFromLine(String line) throws InvalidOrderException
     try {
         String orderID = parts[0].trim();
         String customerID = parts[1].trim();
-        LocalDateTime timestamp = null;
-        try {
-            timestamp = LocalDateTime.parse(parts[2]);
-        } catch (Exception e) {
-            System.out.println("Invalid date format: " + e.getMessage());
-        }
+        LocalDateTime timestamp = LocalDateTime.parse(parts[2]);
         MenuItem menuItem = Menu.getMenuItem(parts[3]);
 
         return new Order(
@@ -88,8 +87,14 @@ public static Order parseOrderFromLine(String line) throws InvalidOrderException
                 menuItem,
                 timestamp
         );
+    } catch (InvalidMenuItemException e) {
+        System.out.println("Skipping order (menu item not found) " + parts[3] );
+        return null;
+    } catch (DateTimeParseException e) {
+        System.out.println("Invalid date format: " + e.getMessage());
+        return null;
     } catch (ArrayIndexOutOfBoundsException e) {
-        System.out.println("Not enough fields in line");
+        System.out.println("Not enough fields in line " + Arrays.toString(parts));
         return null;
     }
 }

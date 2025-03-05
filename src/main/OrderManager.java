@@ -3,6 +3,7 @@ import java.io.*;
 import java.time.LocalDateTime;
 import java.util.*;
 import main.exceptions.InvalidMenuItemException;
+import main.exceptions.InvalidOrderException;
 
 public class OrderManager{
     private Map<String, Order> orders;
@@ -41,7 +42,7 @@ public class OrderManager{
     	
     	this.orders.put(order.getOrderID(), order);
     }
-    
+
     public String generateOrderID(boolean idGenerationFlag) {
     	// creates order IDs 
     	// if idGenerationFlag is true order IDs are sequentially starting from ord0000
@@ -101,6 +102,7 @@ public class OrderManager{
             System.out.println(filename + " not found");
             System.exit(0);
         } catch (IOException e) {
+            System.err.println("Unexpected error: " + e.getMessage());
             e.printStackTrace();
             System.exit(1);
         }
@@ -112,28 +114,16 @@ public class OrderManager{
         try (Scanner scanner = new Scanner(file)) {
             while (scanner.hasNextLine()) {
                 String inputLine = scanner.nextLine();
-                if (inputLine.trim().isEmpty()) continue;
-                try {
-                    Order order = Order.parseOrderFromLine(inputLine);
-                    // only add if the order is valid
-                    if (order != null) {
-                        this.addOrder(order);
-                        this.extractCustomerID(order);
-                    } else {
-                        System.out.println("Skipping invalid order line: " + inputLine);
-                    }
-                } catch (InvalidMenuItemException e) {
-                    System.out.println("Skipping line (menu item not found): " + inputLine);
-                } catch (Exception e) {
-                    System.out.println("Skipping invalid order line: " + inputLine);
+                Order order = Order.parseOrderFromLine(inputLine);
+                // only add if the order is valid
+                if (order != null) {
+                    this.addOrder(order);
+                    this.extractCustomerID(order);
                 }
             }
         } catch (FileNotFoundException e) {
             System.out.println(filename + " not found.");
             System.exit(0);
-        } catch (IOException ioe) {
-            System.out.println("Error reading orders file: " + ioe.getMessage());
-            System.exit(1);
         }
     }
 

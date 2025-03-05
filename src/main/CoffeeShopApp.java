@@ -16,31 +16,22 @@ public class CoffeeShopApp extends JFrame {
 
     private JList<MenuItem> menuList;
     private DefaultListModel<MenuItem> menuListModel;
-    private JTextField customerIdField; 
     private JButton orderButton;
     private JTextArea orderSummaryArea;
     
     public CoffeeShopApp() {
         menuListModel = new DefaultListModel<>(); 
-        
-        try{
-            menu = new Menu(menuListModel);
-        } catch (Exception e) {
-            displayError("Error loading menu: " + e.getMessage());
-        }
-        
+        menu = new Menu(menuListModel);
+        menu.loadMenuItems();
+
         orderManager = new OrderManager();
-        try{
-            orderManager.loadOrdersFromFile();
-        } catch (Exception e) {
-            displayError("Error loading orders: " + e.getMessage());
-        }
-        
+        orderManager.loadOrdersFromFile();
+
         customerIDsGenerator = new CustomerIDsGenerator(orderManager.getCustomerIDs());
 
         setTitle("Watt a Brew! Order System");
         setSize(800, 600); 
-        // this will prevent the window from being resized and being to small
+        // this will prevent the window from being resized and being too small
         setMinimumSize(new Dimension(800, 600));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -82,39 +73,7 @@ public class CoffeeShopApp extends JFrame {
         JPanel customerOrderPanel = new JPanel();
         customerOrderPanel.setBackground(Color.WHITE);
         customerOrderPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
-    
-        JLabel customerIdLabel = new JLabel("Enter Customer ID: CUST");
-        customerIdLabel.setFont(new Font("Arial", Font.BOLD, 16));
-        customerIdLabel.setForeground(new Color(7, 23, 55));
-    
-        customerIdField = new JTextField();
-        customerIdField.setFont(new Font("Arial", Font.PLAIN, 16));
-        customerIdField.setPreferredSize(new Dimension(180, 40));
-        customerIdField.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(7, 23, 55), 2),
-            BorderFactory.createEmptyBorder(5, 10, 5, 10)
-        ));
-    
-        ((AbstractDocument) customerIdField.getDocument()).setDocumentFilter(new NumericFilter());
-    
-        customerIdField.setText("CUST");
-    
-        customerIdField.addFocusListener(new FocusAdapter() {
-            @Override
-            public void focusGained(FocusEvent e) {
-                if (customerIdField.getText().equals("CUST")) {
-                    customerIdField.setText("");
-                }
-            }
-    
-            @Override
-            public void focusLost(FocusEvent e) {
-                if (customerIdField.getText().trim().isEmpty()) {
-                    customerIdField.setText("CUST");
-                }
-            }
-        });
-    
+
         orderButton = new JButton("Place Order");
         orderButton.setFont(new Font("Arial", Font.BOLD, 16));
         orderButton.setBackground(Color.WHITE);
@@ -126,20 +85,15 @@ public class CoffeeShopApp extends JFrame {
     
         orderButton.addActionListener((ActionEvent e) -> {
             try {
-                String customerID = readCustomerID();
+                String customerID = customerIDsGenerator.generateCustomerID();
                 List<MenuItem> selectedValues = new ArrayList<>(menuList.getSelectedValuesList());
 
                 if (selectedValues.isEmpty()) {
                     displayError("Please select at least one menu item.");
                     return;
                 }
-        
-                for (MenuItem item : selectedValues) {
-                    List<MenuItem> singleItemOrder = new ArrayList<>();
-                    singleItemOrder.add(item);
-                    orderManager.placeOrder(customerID, singleItemOrder, false);
-                }
-                displayOrder(selectedValues, customerID);
+                orderManager.placeOrder(customerID, selectedValues, false);
+                displayOrder(selectedValues);
                 
             } catch (InvalidCustomerException ex) {
                 System.err.println("InvalidCustomerException: " + ex.getMessage());
@@ -150,8 +104,6 @@ public class CoffeeShopApp extends JFrame {
                 displayError("An unexpected error occurred. Please try again.");
             }
         });
-        customerOrderPanel.add(customerIdLabel);
-        customerOrderPanel.add(customerIdField);
         customerOrderPanel.add(orderButton);
     
         JPanel descriptionPanel = new JPanel();
@@ -192,19 +144,8 @@ public class CoffeeShopApp extends JFrame {
     }
     
     private JLabel itemDescriptionLabel;
-    
-    private String readCustomerID() throws InvalidCustomerException {
 
-        String numberPart = customerIdField.getText().trim();
-    
-        if (numberPart.isEmpty() || numberPart.equals("CUST")) {
-            throw new InvalidCustomerException("No Customer ID entered");
-        }
-    
-        return "CUST" + numberPart;
-    }
-    
-    private void displayOrder(List<MenuItem> selectedItems, String customerID) {
+    private void displayOrder(List<MenuItem> selectedItems) {
         if (selectedItems.isEmpty()) {
             displayError("Please select at least one item.");
             return;
@@ -212,8 +153,7 @@ public class CoffeeShopApp extends JFrame {
     
         double total = 0.0;
         StringBuilder orderDetails = new StringBuilder("Order Details:\n");
-        orderDetails.append("Customer ID: ").append(customerID).append("\n");
-    
+
         for (MenuItem item : selectedItems) {
             total += item.getPrice();
             orderDetails.append(item.getName())
@@ -227,7 +167,7 @@ public class CoffeeShopApp extends JFrame {
             orderDetails.append("Total before discount: £")
                     .append(String.format("%.2f", total))
                     .append("\n");
-        orderDetails.append("Total after discount: £")
+            orderDetails.append("Total after discount: £")
                 .append(String.format("%.2f", totalAfterDiscount));
         
         orderSummaryArea.setText(orderDetails.toString());
@@ -250,20 +190,11 @@ public class CoffeeShopApp extends JFrame {
     }
     
     public static void main(String[] args) {
-        try {
-            SwingUtilities.invokeLater(new Runnable() {
-                public void run() {
-                    new CoffeeShopApp().setVisible(true);
-                }
-            });
-    
-            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-                System.out.println("Generating report...");
-                ReportGenerator.generateSummaryReport(menu.getMenuMap(), orderManager.getOrdersMap());
-            }));
-        } catch (Exception e) {
-            System.err.println("An unexpected error occurred: " + e.getMessage());
-            e.printStackTrace();
-        }
+        new CoffeeShopApp().setVisible(true);
+        //generate report on shutdown
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            System.out.println("Generating report...");
+            ReportGenerator.generateSummaryReport(menu.getMenuMap(), orderManager.getOrdersMap());
+        }));
     }
 }
