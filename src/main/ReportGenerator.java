@@ -24,7 +24,15 @@ public class ReportGenerator {
             report.append(menuItem.getId()).append(" ").append(menuItem.getName()).append(" - Ordered ").append(itemCount).append(" times").append("\n");
         }
 
-        report.append("\nTotal Income: £").append(String.format("%.2f", totalIncome)).append("\n");
+        double totalDiscounts = Discount.getTotalDiscount();
+
+        report.append("\nTotal Income Before Discounts: £")
+                .append(String.format("%.2f", totalIncome)).append("\n")
+                .append("\nTotal Discounts Given: £")
+                .append(String.format("%.2f", totalDiscounts)).append("\n")
+                .append("\nTotal Income After Discounts Given: £")
+                .append(String.format("%.2f", totalIncome - totalDiscounts)).append("\n");
+
         writeReportToFile(report.toString());
     }
 

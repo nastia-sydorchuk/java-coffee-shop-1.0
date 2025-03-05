@@ -9,11 +9,10 @@ import main.exceptions.InvalidMenuItemException;
 
 public class Menu {
     private final static Map<String, MenuItem> items = new HashMap<>();
-    private final DefaultListModel<MenuItem> menuListModel; 
+    private final DefaultListModel<MenuItem> menuListModel;
 
     public Menu(DefaultListModel<MenuItem> menuListModel) {
         this.menuListModel = menuListModel;  
-        loadMenuItems();                    
     }
 
     public Map<String, MenuItem> getMenuMap() {
@@ -33,7 +32,7 @@ public class Menu {
         return menuItem;
     }
 
-    private void loadMenuItems() {
+    public void loadMenuItems() {
         String filePath = "data/menu.csv";
 
         try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
@@ -55,7 +54,7 @@ public class Menu {
             throw new InvalidMenuItemException("Empty line found in file.");
         }
 
-        String[] parts = line.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)");
+        String[] parts = line.split(",");
         if (parts.length != 5) {
             throw new InvalidMenuItemException("Skipping invalid menu item: Expected 5 fields but found " + parts.length + " → " + line);
         }
