@@ -156,9 +156,11 @@ class OrderTest {
 		DefaultListModel<MenuItem> menuListModel = new DefaultListModel<>(); ; 
 		Menu menu = new Menu(menuListModel);
 		menu.loadMenuItems("data/menu.CSV");
+
+		MenuItem testItem = null;
 		
 		try {
-			MenuItem testItem = menu.getMenuItem(validItemID);
+			testItem = menu.getMenuItem(validItemID);
 		} catch (Exception e){
 			fail(e.getMessage());
 		}
