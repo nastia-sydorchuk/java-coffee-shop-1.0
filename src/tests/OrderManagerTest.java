@@ -84,6 +84,10 @@ class OrderManagerTest {
 		
 		assertEquals(orderManager.getOrder(orderID), testOrder);
 		
+		
+		orderManager.addOrder(testOrder);
+		assertEquals(orderManager.getOrdersMap().size(), 1);
+		
 	}
 
 }
