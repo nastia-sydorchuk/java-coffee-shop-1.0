@@ -27,6 +27,10 @@ public class OrderManager{
         return customerIDs;
     }
 
+    public List<MenuItem> getCustomerOrder(String customerID) {
+        return customerOrders.get(customerID);
+    }
+
     public void setOrdersMap(Map<String, Order> orders) {
         this.orders = orders;
     }

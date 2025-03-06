@@ -83,7 +83,7 @@ public class CoffeeShopGUI extends JFrame{
                 return;
             }
             orderManager.placeOrder(customerID, selectedValues, false);
-            displayOrder(customerID, selectedValues);
+            displayOrder(customerID);
         });
         customerOrderPanel.add(orderButton);
 
@@ -126,16 +126,18 @@ public class CoffeeShopGUI extends JFrame{
 
     private JLabel itemDescriptionLabel;
 
-    private void displayOrder(String customerId, List<MenuItem> selectedItems) {
-        if (selectedItems.isEmpty()) {
-            displayError("Please select at least one item.");
+    private void displayOrder(String customerId) {
+        List<MenuItem> orderedItems = orderManager.getCustomerOrder(customerId);
+
+        if (orderedItems.isEmpty()) {
+            displayError("Something is wrong with your order. Please select at least one item.");
             return;
         }
 
         double total = 0.0;
         StringBuilder orderDetails = new StringBuilder("Order Details:\n");
 
-        for (MenuItem item : selectedItems) {
+        for (MenuItem item : orderedItems) {
             total += item.getPrice();
             orderDetails.append(item.getName())
                     .append(" - £")
@@ -146,8 +148,8 @@ public class CoffeeShopGUI extends JFrame{
         double totalAfterDiscount = Discount.applyDiscount(orderManager.getCategoryCountForCustomer(customerId), total);
         orderDetails.append("Total before discount: £")
                 .append(String.format("%.2f", total))
-                .append("\n");
-        orderDetails.append("Total after discount: £")
+                .append("\n")
+                .append("Total after discount: £")
                 .append(String.format("%.2f", totalAfterDiscount));
 
         orderSummaryArea.setText(orderDetails.toString());
