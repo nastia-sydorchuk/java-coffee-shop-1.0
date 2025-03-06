@@ -74,35 +74,52 @@ public class Order{
 
     public static Order parseOrderFromLine(String line) {
         String[] parts = line.split(",");
+        if (line.trim().isEmpty()) {
+            throw new InvalidOrderException("Empty line found in file.");
+        }
+        if (parts.length != 4) {
+            throw new InvalidOrderException("Skipping invalid order: not enough fields: " + line);
+        }
 
+        String orderID = parts[0].trim();
+        String customerID = parts[1].trim();
+
+        if (orderID.isEmpty()) {
+            throw new InvalidOrderException("Skipping invalid order: missing order ID: " + line);
+        }
+        if (customerID.isEmpty()) {
+            throw new InvalidOrderException("Skipping invalid order: missing customer ID: " + line);
+        }
+
+        LocalDateTime timestamp;
         try {
-            String orderID = parts[0].trim();
-            String customerID = parts[1].trim();
-            LocalDateTime timestamp = LocalDateTime.parse(parts[2]);
-            MenuItem menuItem = Menu.getMenuItem(parts[3]);
+            timestamp = LocalDateTime.parse(parts[2]);
+        } catch (DateTimeParseException e) {
+            throw new InvalidOrderException("Skipping invalid order: invalid date format: " + e.getMessage());
+        }
 
-            return new Order(
+        MenuItem menuItem;
+        try {
+            menuItem = Menu.getMenuItem(parts[3]);
+        } catch (InvalidMenuItemException e) {
+            throw new InvalidOrderException("Skipping invalid order: invalid menu item: " + e.getMessage());
+        }
+
+        Order order;
+        try {
+            order = new Order(
                     orderID,
                     customerID,
                     menuItem,
                     timestamp
             );
         } catch (InvalidOrderException invalidOrderException) {
-            System.err.println("Skipping invalid order (invalid order ID): " + invalidOrderException.getMessage());
-            return null;
+            throw new InvalidOrderException("Skipping invalid order: invalid order ID: " + invalidOrderException.getMessage());
+
         } catch (InvalidCustomerException invalidCustomerException) {
-            System.err.println("Skipping invalid order (invalid customer ID): " + invalidCustomerException.getMessage());
-            return null;
-        } catch (InvalidMenuItemException e) {
-            System.err.println("Skipping invalid order (invalid menu item) " + parts[3] );
-            return null;
-        } catch (DateTimeParseException e) {
-            System.err.println("Invalid date format: " + e.getMessage());
-            return null;
-        } catch (ArrayIndexOutOfBoundsException e) {
-            System.err.println("Not enough fields in line " + line);
-            return null;
+            throw new InvalidOrderException("Skipping invalid order: invalid customer ID: " + invalidCustomerException.getMessage());
         }
+        return order;
     }
 
     //Return general CSV properties of an order

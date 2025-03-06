@@ -127,17 +127,20 @@ public class OrderManager{
         try (Scanner scanner = new Scanner(file)) {
             while (scanner.hasNextLine()) {
                 String inputLine = scanner.nextLine();
-                Order order = Order.parseOrderFromLine(inputLine);
-                // only add if the order is valid
-                if (order != null) {
+                try {
+                    Order order = Order.parseOrderFromLine(inputLine);
                     this.addOrder(order);
                     this.extractCustomerID(order);
                     this.updateCustomerOrders(order);
+                } catch (InvalidOrderException invalidOrderException) {
+                    System.err.println(invalidOrderException.getMessage());
                 }
             }
         } catch (FileNotFoundException e) {
             System.out.println(filename + " not found.");
             System.exit(0);
+        } catch (IOException e) {
+            System.err.println("Error reading order file: " + e.getMessage());
         }
     }
 
