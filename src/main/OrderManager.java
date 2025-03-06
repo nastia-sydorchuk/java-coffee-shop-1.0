@@ -163,4 +163,26 @@ public class OrderManager{
             System.out.println("Order with ID " + o.getOrderID() + " already exists.");
         }
     }
+
+    public double calculateTotalIncome() {
+        double totalIncome = 0.0;
+
+        for (Map.Entry<String, List<MenuItem>> entry : customerOrders.entrySet()) {
+            List<MenuItem> orderedItems = entry.getValue();
+
+            // count categories for discount
+            Map<Category, Integer> categoryCount = new HashMap<>();
+            double totalAmount = 0.0;
+
+            for (MenuItem item : orderedItems) {
+                categoryCount.put(item.getCategory(), categoryCount.getOrDefault(item.getCategory(), 0) + 1);
+                totalAmount += item.getPrice();
+            }
+
+            // apply discount to this customer's order
+            double finalPrice = Discount.applyDiscount(categoryCount, totalAmount);
+            totalIncome += finalPrice;
+        }
+        return totalIncome;
+    }
 }

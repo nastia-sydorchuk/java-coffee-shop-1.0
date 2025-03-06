@@ -16,7 +16,7 @@ public class CoffeeShopApp {
         //generate report on shutdown
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             System.out.println("Generating report...");
-            ReportGenerator.generateSummaryReport(menu.getMenuMap(), orderManager.getOrdersMap());
+            ReportGenerator.generateSummaryReport(menu.getMenuMap(), orderManager.getOrdersMap(), orderManager.calculateTotalIncome());
         }));
     }
 }

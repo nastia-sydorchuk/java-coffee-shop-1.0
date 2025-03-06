@@ -9,9 +9,8 @@ import java.util.stream.Collectors;
 
 public class ReportGenerator {
 
-    public static void generateSummaryReport(Map<String, MenuItem> items, Map<String, Order> orders) {
+    public static void generateSummaryReport(Map<String, MenuItem> items, Map<String, Order> orders, double totalIncome) {
         StringBuilder report = new StringBuilder();
-        double totalIncome = 0;
         Map<MenuItem, Integer> itemsCounts = countMenuItemOccurrences(orders);
 
         for (MenuItem menuItem : items.values()) {
@@ -19,19 +18,11 @@ public class ReportGenerator {
             if (itemsCounts.containsKey(menuItem)) {
                 itemCount = itemsCounts.get(menuItem);
             }
-            totalIncome += menuItem.getPrice() * itemCount;
 
             report.append(menuItem.getId()).append(" ").append(menuItem.getName()).append(" - Ordered ").append(itemCount).append(" times").append("\n");
         }
 
-        double totalDiscounts = Discount.getTotalDiscount();
-
-        report.append("\nTotal Income Before Discounts: £")
-                .append(String.format("%.2f", totalIncome)).append("\n")
-                .append("\nTotal Discounts Given: £")
-                .append(String.format("%.2f", totalDiscounts)).append("\n")
-                .append("\nTotal Income After Discounts Given: £")
-                .append(String.format("%.2f", totalIncome - totalDiscounts)).append("\n");
+        report.append("\nTotal Income: £").append(String.format("%.2f", totalIncome)).append("\n");
 
         writeReportToFile(report.toString());
     }
