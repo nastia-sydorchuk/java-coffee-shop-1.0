@@ -72,7 +72,7 @@ public class Order{
         }
     }
 
-    public static Order parseOrderFromLine(String line) throws InvalidOrderException {
+    public static Order parseOrderFromLine(String line) {
         String[] parts = line.split(",");
 
         try {
@@ -88,19 +88,19 @@ public class Order{
                     timestamp
             );
         } catch (InvalidOrderException invalidOrderException) {
-            System.err.println("InvalidOrderException: " + invalidOrderException.getMessage());
+            System.err.println("Skipping invalid order (invalid order ID): " + invalidOrderException.getMessage());
             return null;
         } catch (InvalidCustomerException invalidCustomerException) {
-            System.err.println("InvalidCustomerException: " + invalidCustomerException.getMessage());
+            System.err.println("Skipping invalid order (invalid customer ID): " + invalidCustomerException.getMessage());
             return null;
         } catch (InvalidMenuItemException e) {
-            System.err.println("Skipping order (menu item not found) " + parts[3] );
+            System.err.println("Skipping invalid order (invalid menu item) " + parts[3] );
             return null;
         } catch (DateTimeParseException e) {
             System.err.println("Invalid date format: " + e.getMessage());
             return null;
         } catch (ArrayIndexOutOfBoundsException e) {
-            System.err.println("Not enough fields in line " + Arrays.toString(parts));
+            System.err.println("Not enough fields in line " + line);
             return null;
         }
     }
