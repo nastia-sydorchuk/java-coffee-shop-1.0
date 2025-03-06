@@ -7,24 +7,20 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 public class OrderManager{
-    private Map<String, Order> orders;
-    private Map<Category, Integer> categoryCount; // Stores count of how many times each category was ordered : category - number of times it has been ordered
+    private Map<String, Order> orders; // Stores OrderID and Order
     private final Set<String> customerIDs; // Stores sorted unique existing IDs
+    private final Map<String, List<MenuItem>> customerOrders; // Stores CustomerID and list of ordered items
 
-    private final String filename = "./data/orders-with-errors.csv";
+    private final String filename = "./data/orders.csv";
 
     public OrderManager() {
         this.orders = new HashMap<>();
-        this.categoryCount = new HashMap<>();
+        this.customerOrders = new HashMap<>();
         this.customerIDs = new TreeSet<>();
     }
 
     public Map<String, Order> getOrdersMap() {
         return orders;
-    }
-
-    public Map<Category, Integer> getCategoryCount() {
-        return categoryCount;
     }
 
     public Set<String> getCustomerIDs() {
@@ -75,7 +71,6 @@ public class OrderManager{
     }
 
     public void placeOrder(String customerId, List<MenuItem> selectedItems, boolean sequentialIdFlag) {
-        categoryCount = new HashMap<>();
         for (MenuItem item : selectedItems) {
             try {
                 String orderID = generateOrderID(sequentialIdFlag);
@@ -87,14 +82,25 @@ public class OrderManager{
                         item,
                         timestamp
                 );
-                this.putOrder(order);
-                // updates categoryCount for selected item category - setting either to 0 by default or incrementing
-                categoryCount.put(item.getCategory(), categoryCount.getOrDefault(item.getCategory(), 0) + 1);
-                saveOrderToFile(order);
+                putOrder(order); // add order to orders map
+                updateCustomerOrders(order); // store ordered items per customer
+                saveOrderToFile(order); // append new order to file
             } catch (InvalidOrderException | InvalidCustomerException invalidOrderException) {
                 System.err.println("Order not placed: " + invalidOrderException.getMessage());
             }
         }
+    }
+
+    public Map<Category, Integer> getCategoryCountForCustomer(String customerId) {
+        Map<Category, Integer> categoryCount = new HashMap<>();
+
+        List<MenuItem> items = customerOrders.getOrDefault(customerId, new ArrayList<>());
+
+        for (MenuItem item : items) {
+            categoryCount.put(item.getCategory(), categoryCount.getOrDefault(item.getCategory(), 0) + 1);
+        }
+
+        return categoryCount;
     }
 
     private void saveOrderToFile(Order o) {
@@ -122,12 +128,20 @@ public class OrderManager{
                 if (order != null) {
                     this.addOrder(order);
                     this.extractCustomerID(order);
+                    this.updateCustomerOrders(order);
                 }
             }
         } catch (FileNotFoundException e) {
             System.out.println(filename + " not found.");
             System.exit(0);
         }
+    }
+
+    public void updateCustomerOrders(Order order) {
+        String customerId = order.getCustomerID();
+        MenuItem menuItem = order.getItem();
+        customerOrders.putIfAbsent(customerId, new ArrayList<>());
+        customerOrders.get(customerId).add(menuItem);
     }
 
     // Extract customer ID from order
