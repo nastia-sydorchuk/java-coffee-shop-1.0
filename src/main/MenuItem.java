@@ -1,4 +1,7 @@
 package main;
+
+import main.exceptions.InvalidMenuItemException;
+
 public final class MenuItem {
     private String id;
     private String name;
@@ -58,7 +61,7 @@ public final class MenuItem {
 
     public void validateID() {
         if (this.id == null || !this.id.matches("^[A-Z]\\d{3}$")) {
-            throw new IllegalArgumentException("Invalid ID format.");
+            throw new InvalidMenuItemException("Invalid ID format.");
         }
     }
 

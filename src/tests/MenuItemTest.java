@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import main.Category;
 import main.MenuItem;
+import main.exceptions.InvalidMenuItemException;
 
 class MenuItemTest {
 
@@ -25,28 +26,28 @@ class MenuItemTest {
 		
 		try {
 			testItem = new MenuItem(validId, name, Category.BEVERAGE, 1.00, description);
-		} catch (IllegalArgumentException e) {
+		} catch (Exception e) {
 			fail(e.getMessage());
 		}
 		
 		try {
 			testItem = new MenuItem(itemId4Digits, name, Category.BEVERAGE, 1.00, description);
 			fail("no exception thrown");
-		} catch (IllegalArgumentException e) {
+		} catch (InvalidMenuItemException e) {
 			
 		}
 		
 		try {
 			testItem = new MenuItem(itemId2Digits, name, Category.BEVERAGE, 1.00, description);
 			fail("no exception thrown");
-		} catch (IllegalArgumentException e) {
+		} catch (InvalidMenuItemException e) {
 			
 		}
 		
 		try {
 			testItem = new MenuItem(itemId2Leters, name, Category.BEVERAGE, 1.00, description);
 			fail("no exception thrown");
-		} catch (IllegalArgumentException e) {
+		} catch (InvalidMenuItemException e) {
 			
 		}
 		
