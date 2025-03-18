@@ -24,11 +24,13 @@ public class CoffeeShopGUI extends JFrame {
 
         setTitle("Watt a Brew! Order System");
         setSize(800, 600);
-        // this will prevent the window from being resized and being too small
         setMinimumSize(new Dimension(800, 600));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         initComponents();
+        
+        // Start server threads when GUI is launched
+        startServerThreads();
     }
 
     private void initComponents() {
@@ -124,6 +126,12 @@ public class CoffeeShopGUI extends JFrame {
         return panel;
     }
 
+    // Starts two server threads to process orders
+    private void startServerThreads() {
+        new ServerThread(1, orderManager, serverPanel1, this).start();
+        new ServerThread(2, orderManager, serverPanel2, this).start();
+    }
+
     // Function to handle placing an order (Uses OrderManager)
     private void placeOrder(ActionEvent e) {
         String customerID = customerIDsGenerator.generateCustomerID();
@@ -135,7 +143,6 @@ public class CoffeeShopGUI extends JFrame {
         }
 
         orderManager.placeOrder(customerID, selectedItems, false);
-
         updateOrderQueue(customerID, selectedItems);
     }
 
@@ -144,6 +151,17 @@ public class CoffeeShopGUI extends JFrame {
             String orderText = customerID + " - " + item.getName() + " (£" + String.format("%.2f", item.getPrice()) + ")";
             orderQueueModel.addElement(orderText);  // Add new order to the queue list
         }
+    }
+
+    public void removeProcessedOrder(String customerID) {
+        SwingUtilities.invokeLater(() -> {
+            for (int i = 0; i < orderQueueModel.size(); i++) {
+                if (orderQueueModel.get(i).startsWith(customerID)) {
+                    orderQueueModel.remove(i);
+                    i--; // Adjust index after removal
+                }
+            }
+        });
     }
 
     private void displayError(String errorMessage) {
