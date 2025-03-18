@@ -5,6 +5,8 @@ import java.awt.event.ActionEvent;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.*;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 
 public class CoffeeShopGUI extends JFrame {
 
@@ -15,8 +17,9 @@ public class CoffeeShopGUI extends JFrame {
     private CustomerIDsGenerator customerIDsGenerator;
     private DefaultListModel<String> orderQueueModel;
     private JList<String> orderQueueList;
-    
+
     private JTextArea serverTextArea1, serverTextArea2;
+    private JLabel itemDescriptionLabel;
 
     public CoffeeShopGUI(DefaultListModel<MenuItem> menuListModel, OrderManager orderManager) {
         this.menuListModel = menuListModel;
@@ -56,6 +59,17 @@ public class CoffeeShopGUI extends JFrame {
         menuList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         menuList.setCellRenderer(new MenuItemRenderer());
 
+        menuList.addListSelectionListener(new ListSelectionListener() {
+            public void valueChanged(ListSelectionEvent e) {
+                if (!e.getValueIsAdjusting()) { 
+                    MenuItem selectedItem = menuList.getSelectedValue();
+                    if (selectedItem != null) {
+                        displayItemDescription(selectedItem);
+                    }
+                }
+            }
+        });
+
         JScrollPane menuScrollPane = new JScrollPane(menuList);
         menuScrollPane.setBorder(BorderFactory.createTitledBorder("Menu Items"));
 
@@ -79,7 +93,7 @@ public class CoffeeShopGUI extends JFrame {
         descriptionPanel.setLayout(new BorderLayout());
         descriptionPanel.setBorder(BorderFactory.createTitledBorder("Item Description"));
 
-        JLabel itemDescriptionLabel = new JLabel("Select an item to see details.");
+        itemDescriptionLabel = new JLabel("Select an item to see details.");
         itemDescriptionLabel.setFont(new Font("Arial", Font.ITALIC, 14));
         itemDescriptionLabel.setForeground(new Color(50, 50, 50));
         itemDescriptionLabel.setHorizontalAlignment(JLabel.CENTER);
@@ -126,7 +140,7 @@ public class CoffeeShopGUI extends JFrame {
         textArea.setEditable(false);
         return textArea;
     }
-    
+
     private JPanel createServerPanel(String title, JTextArea textArea) {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBackground(Color.WHITE);
@@ -142,7 +156,6 @@ public class CoffeeShopGUI extends JFrame {
         new ServerThread(2, orderManager, serverTextArea2, this).start();
     }
 
-    // Function to handle placing an order (Uses OrderManager)
     private void placeOrder(ActionEvent e) {
         String customerID = customerIDsGenerator.generateCustomerID();
         List<MenuItem> selectedItems = new ArrayList<>(menuList.getSelectedValuesList());
@@ -174,12 +187,8 @@ public class CoffeeShopGUI extends JFrame {
         });
     }
 
-    public void updateServerStatus(int serverId, String status) {
-        JTextArea serverTextArea = (serverId == 1) ? serverTextArea1 : serverTextArea2;
-        SwingUtilities.invokeLater(() -> {
-            serverTextArea.append(status + "\n");
-            serverTextArea.setCaretPosition(serverTextArea.getDocument().getLength());
-        });
+    private void displayItemDescription(MenuItem item) {
+        itemDescriptionLabel.setText("<html><b>" + item.getName() + ":</b> " + item.getDescription() + "</html>");
     }
 
     private void displayError(String errorMessage) {
