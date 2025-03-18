@@ -15,7 +15,8 @@ public class CoffeeShopGUI extends JFrame {
     private CustomerIDsGenerator customerIDsGenerator;
     private DefaultListModel<String> orderQueueModel;
     private JList<String> orderQueueList;
-    private JPanel serverPanel1, serverPanel2;
+    
+    private JTextArea serverTextArea1, serverTextArea2;
 
     public CoffeeShopGUI(DefaultListModel<MenuItem> menuListModel, OrderManager orderManager) {
         this.menuListModel = menuListModel;
@@ -90,8 +91,10 @@ public class CoffeeShopGUI extends JFrame {
         JScrollPane orderQueueScrollPane = new JScrollPane(orderQueueList);
         orderQueueScrollPane.setBorder(BorderFactory.createTitledBorder("Order Queue"));
 
-        serverPanel1 = createServerPanel("Server 1");
-        serverPanel2 = createServerPanel("Server 2");
+        serverTextArea1 = createServerTextArea();
+        serverTextArea2 = createServerTextArea();
+        JPanel serverPanel1 = createServerPanel("Server 1", serverTextArea1);
+        JPanel serverPanel2 = createServerPanel("Server 2", serverTextArea2);
 
         JPanel serversPanel = new JPanel(new GridLayout(1, 2, 10, 10));
         serversPanel.add(serverPanel1);
@@ -116,20 +119,27 @@ public class CoffeeShopGUI extends JFrame {
         getContentPane().add(serversPanel, BorderLayout.EAST);
     }
 
-    // Helper method to create a styled server panel
-    private JPanel createServerPanel(String title) {
-        JPanel panel = new JPanel();
+    private JTextArea createServerTextArea() {
+        JTextArea textArea = new JTextArea(6, 20);
+        textArea.setLineWrap(true);
+        textArea.setWrapStyleWord(true);
+        textArea.setEditable(false);
+        return textArea;
+    }
+    
+    private JPanel createServerPanel(String title, JTextArea textArea) {
+        JPanel panel = new JPanel(new BorderLayout());
         panel.setBackground(Color.WHITE);
         panel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createLineBorder(new Color(7, 23, 55)), title));
-        panel.setPreferredSize(new Dimension(200, 100));
-        panel.add(new JLabel("Idle", SwingConstants.CENTER));
+        panel.setPreferredSize(new Dimension(200, 150));
+        panel.add(new JScrollPane(textArea), BorderLayout.CENTER);
         return panel;
     }
 
     // Starts two server threads to process orders
     private void startServerThreads() {
-        new ServerThread(1, orderManager, serverPanel1, this).start();
-        new ServerThread(2, orderManager, serverPanel2, this).start();
+        new ServerThread(1, orderManager, serverTextArea1, this).start();
+        new ServerThread(2, orderManager, serverTextArea2, this).start();
     }
 
     // Function to handle placing an order (Uses OrderManager)
@@ -149,7 +159,7 @@ public class CoffeeShopGUI extends JFrame {
     private void updateOrderQueue(String customerID, List<MenuItem> orderedItems) {
         for (MenuItem item : orderedItems) {
             String orderText = customerID + " - " + item.getName() + " (£" + String.format("%.2f", item.getPrice()) + ")";
-            orderQueueModel.addElement(orderText);  // Add new order to the queue list
+            orderQueueModel.addElement(orderText);
         }
     }
 
@@ -158,9 +168,17 @@ public class CoffeeShopGUI extends JFrame {
             for (int i = 0; i < orderQueueModel.size(); i++) {
                 if (orderQueueModel.get(i).startsWith(customerID)) {
                     orderQueueModel.remove(i);
-                    i--; // Adjust index after removal
+                    i--;
                 }
             }
+        });
+    }
+
+    public void updateServerStatus(int serverId, String status) {
+        JTextArea serverTextArea = (serverId == 1) ? serverTextArea1 : serverTextArea2;
+        SwingUtilities.invokeLater(() -> {
+            serverTextArea.append(status + "\n");
+            serverTextArea.setCaretPosition(serverTextArea.getDocument().getLength());
         });
     }
 

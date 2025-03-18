@@ -6,14 +6,14 @@ import javax.swing.*;
 public class ServerThread extends Thread {
     private int serverId;
     private OrderManager orderManager;
-    private JPanel serverPanel;
-    private CoffeeShopGUI gui;  // Reference to GUI to update order queue
+    private JTextArea serverTextArea;
+    private CoffeeShopGUI gui;
 
-    public ServerThread(int id, OrderManager manager, JPanel panel, CoffeeShopGUI gui) {
+    public ServerThread(int id, OrderManager manager, JTextArea textArea, CoffeeShopGUI gui) {
         this.serverId = id;
         this.orderManager = manager;
-        this.serverPanel = panel;
-        this.gui = gui; // Store reference to the GUI
+        this.serverTextArea = textArea;
+        this.gui = gui;
     }
 
     @Override
@@ -22,38 +22,39 @@ public class ServerThread extends Thread {
             try {
                 // Retrieve next full customer order batch
                 OrderBatch orderBatch = orderManager.getNextOrderBatch();
-                updateServerStatus("Processing: Customer " + orderBatch.getCustomerID());
+                String customerID = orderBatch.getCustomerID();
+
+                logAndUpdate("Server " + serverId + " processing Customer: " + customerID);
+
+                StringBuilder preparedItems = new StringBuilder("Completed Items:\n");
 
                 // Simulate processing time for each item in the order
                 for (Order order : orderBatch.getOrders()) {
-                    System.out.println("Server " + serverId + " preparing item: " + order.getItem().getName());
-                    TimeUnit.SECONDS.sleep(7);
+                    String itemName = order.getItem().getName();
+                    logAndUpdate("Server " + serverId + " Processing Item: " + itemName);
+                    TimeUnit.SECONDS.sleep(6);
+                    preparedItems.append("Completed Item: ").append(itemName).append("\n");
+                    logAndUpdate(preparedItems.toString());
                 }
 
                 // Mark batch as complete
-                updateServerStatus("Idle");
-                System.out.println("Server " + serverId + " completed order for Customer: " + orderBatch.getCustomerID());
+                logAndUpdate("Server " + serverId + " completed order for Customer: " + customerID);
 
                 // Remove processed customer order from the GUI queue
-                gui.removeProcessedOrder(orderBatch.getCustomerID());
+                gui.removeProcessedOrder(customerID);
 
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                updateServerStatus("Error");
+                logAndUpdate("Server " + serverId + " was interrupted!");
                 System.err.println("Server " + serverId + " was interrupted.");
             }
         }
     }
 
-    /**
-     * Updates the GUI with the server's current status.
-     */
-    private void updateServerStatus(String status) {
+    private void logAndUpdate(String status) {
         SwingUtilities.invokeLater(() -> {
-            serverPanel.removeAll();
-            serverPanel.add(new JLabel(status, SwingConstants.CENTER));
-            serverPanel.revalidate();
-            serverPanel.repaint();
+            serverTextArea.setText(status);
         });
+        System.out.println(status);
     }
 }
