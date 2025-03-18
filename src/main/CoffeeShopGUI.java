@@ -1,19 +1,21 @@
 package main;
 
-import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.*;
 
-public class CoffeeShopGUI extends JFrame{
+public class CoffeeShopGUI extends JFrame {
 
     private JList<MenuItem> menuList;
     private JButton orderButton;
-    private JTextArea orderSummaryArea;
     private DefaultListModel<MenuItem> menuListModel;
     private OrderManager orderManager;
     private CustomerIDsGenerator customerIDsGenerator;
+    private DefaultListModel<String> orderQueueModel;
+    private JList<String> orderQueueList;
+    private JPanel serverPanel1, serverPanel2;
 
     public CoffeeShopGUI(DefaultListModel<MenuItem> menuListModel, OrderManager orderManager) {
         this.menuListModel = menuListModel;
@@ -31,6 +33,8 @@ public class CoffeeShopGUI extends JFrame{
 
     private void initComponents() {
         getContentPane().setBackground(new Color(7, 23, 55));
+        setLayout(new BorderLayout());
+
         JPanel headerPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
         headerPanel.setBackground(new Color(7, 23, 55));
 
@@ -48,23 +52,12 @@ public class CoffeeShopGUI extends JFrame{
         menuList = new JList<>(menuListModel);
         menuList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         menuList.setCellRenderer(new MenuItemRenderer());
-        menuList.addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) {
-                int leadIndex = menuList.getLeadSelectionIndex();
-                if (leadIndex >= 0) {
-                    MenuItem selectedItem = menuList.getModel().getElementAt(leadIndex);
-                    displayItemDescription(selectedItem);
-                }
-            }
-        });
 
         JScrollPane menuScrollPane = new JScrollPane(menuList);
-        menuScrollPane.setBorder(BorderFactory.createTitledBorder(BorderFactory.createLineBorder(new Color(7, 23, 55)), "Menu Items"));
+        menuScrollPane.setBorder(BorderFactory.createTitledBorder("Menu Items"));
 
         JPanel customerOrderPanel = new JPanel();
         customerOrderPanel.setBackground(Color.WHITE);
-        customerOrderPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
-
         orderButton = new JButton("Place Order");
         orderButton.setFont(new Font("Arial", Font.BOLD, 16));
         orderButton.setBackground(Color.WHITE);
@@ -74,17 +67,8 @@ public class CoffeeShopGUI extends JFrame{
         orderButton.setFocusPainted(false);
         orderButton.setPreferredSize(new Dimension(200, 40));
 
-        orderButton.addActionListener((ActionEvent e) -> {
-            String customerID = customerIDsGenerator.generateCustomerID();
-            java.util.List<MenuItem> selectedValues = new ArrayList<>(menuList.getSelectedValuesList());
+        orderButton.addActionListener(this::placeOrder);
 
-            if (selectedValues.isEmpty()) {
-                displayError("Please select at least one menu item.");
-                return;
-            }
-            orderManager.placeOrder(customerID, selectedValues, false);
-            displayOrder(customerID);
-        });
         customerOrderPanel.add(orderButton);
 
         JPanel descriptionPanel = new JPanel();
@@ -92,21 +76,27 @@ public class CoffeeShopGUI extends JFrame{
         descriptionPanel.setLayout(new BorderLayout());
         descriptionPanel.setBorder(BorderFactory.createTitledBorder("Item Description"));
 
-        itemDescriptionLabel = new JLabel("Select an item to see details.");
+        JLabel itemDescriptionLabel = new JLabel("Select an item to see details.");
         itemDescriptionLabel.setFont(new Font("Arial", Font.ITALIC, 14));
         itemDescriptionLabel.setForeground(new Color(50, 50, 50));
         itemDescriptionLabel.setHorizontalAlignment(JLabel.CENTER);
 
         descriptionPanel.add(itemDescriptionLabel, BorderLayout.CENTER);
 
-        orderSummaryArea = new JTextArea(8, 40);
-        orderSummaryArea.setEditable(false);
-        orderSummaryArea.setBackground(Color.WHITE);
-        orderSummaryArea.setForeground(Color.BLACK);
-        orderSummaryArea.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        JScrollPane orderScrollPane = new JScrollPane(orderSummaryArea);
-        orderScrollPane.setBorder(BorderFactory.createTitledBorder("Order Summary"));
+        orderQueueModel = new DefaultListModel<>();
+        orderQueueList = new JList<>(orderQueueModel);
+        JScrollPane orderQueueScrollPane = new JScrollPane(orderQueueList);
+        orderQueueScrollPane.setBorder(BorderFactory.createTitledBorder("Order Queue"));
 
+        serverPanel1 = createServerPanel("Server 1");
+        serverPanel2 = createServerPanel("Server 2");
+
+        JPanel serversPanel = new JPanel(new GridLayout(1, 2, 10, 10));
+        serversPanel.add(serverPanel1);
+        serversPanel.add(serverPanel2);
+        serversPanel.setBackground(new Color(7, 23, 55));
+
+        // MAIN PANEL LAYOUT
         JPanel centerPanel = new JPanel();
         centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
         centerPanel.setBackground(new Color(7, 23, 55));
@@ -118,52 +108,45 @@ public class CoffeeShopGUI extends JFrame{
         centerPanel.add(descriptionPanel);
         centerPanel.add(Box.createVerticalStrut(10));
 
-        getContentPane().setLayout(new BorderLayout());
         getContentPane().add(headerPanel, BorderLayout.NORTH);
         getContentPane().add(centerPanel, BorderLayout.CENTER);
-        getContentPane().add(orderScrollPane, BorderLayout.SOUTH);
+        getContentPane().add(orderQueueScrollPane, BorderLayout.SOUTH);
+        getContentPane().add(serversPanel, BorderLayout.EAST);
     }
 
-    private JLabel itemDescriptionLabel;
+    // Helper method to create a styled server panel
+    private JPanel createServerPanel(String title) {
+        JPanel panel = new JPanel();
+        panel.setBackground(Color.WHITE);
+        panel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createLineBorder(new Color(7, 23, 55)), title));
+        panel.setPreferredSize(new Dimension(200, 100));
+        panel.add(new JLabel("Idle", SwingConstants.CENTER));
+        return panel;
+    }
 
-    private void displayOrder(String customerId) {
-        List<MenuItem> orderedItems = orderManager.getCustomerOrder(customerId);
+    // Function to handle placing an order (Uses OrderManager)
+    private void placeOrder(ActionEvent e) {
+        String customerID = customerIDsGenerator.generateCustomerID();
+        List<MenuItem> selectedItems = new ArrayList<>(menuList.getSelectedValuesList());
 
-        if (orderedItems.isEmpty()) {
-            displayError("Something is wrong with your order. Please select at least one item.");
+        if (selectedItems.isEmpty()) {
+            displayError("Please select at least one menu item.");
             return;
         }
 
-        double total = 0.0;
-        StringBuilder orderDetails = new StringBuilder("Order Details:\n");
+        orderManager.placeOrder(customerID, selectedItems, false);
 
-        for (MenuItem item : orderedItems) {
-            total += item.getPrice();
-            orderDetails.append(item.getName())
-                    .append(" - £")
-                    .append(String.format("%.2f", item.getPrice()))
-                    .append("\n");
-        }
-
-        double totalAfterDiscount = Discount.applyDiscount(orderManager.getCategoryCountForCustomer(customerId), total);
-        orderDetails.append("Total before discount: £")
-                .append(String.format("%.2f", total))
-                .append("\n")
-                .append("Total after discount: £")
-                .append(String.format("%.2f", totalAfterDiscount));
-
-        orderSummaryArea.setText(orderDetails.toString());
-
-        orderSummaryArea.setForeground(Color.BLACK);
-        orderSummaryArea.setText(orderDetails.toString());
+        updateOrderQueue(customerID, selectedItems);
     }
 
-    private void displayItemDescription(MenuItem item) {
-        itemDescriptionLabel.setText("<html><b>" + item.getName() + ":</b> " + item.getDescription() + "</html>");
+    private void updateOrderQueue(String customerID, List<MenuItem> orderedItems) {
+        for (MenuItem item : orderedItems) {
+            String orderText = customerID + " - " + item.getName() + " (£" + String.format("%.2f", item.getPrice()) + ")";
+            orderQueueModel.addElement(orderText);  // Add new order to the queue list
+        }
     }
 
     private void displayError(String errorMessage) {
-        orderSummaryArea.setForeground(Color.RED);
-        orderSummaryArea.setText("⚠ ERROR: " + errorMessage);
+        JOptionPane.showMessageDialog(this, errorMessage, "Error", JOptionPane.ERROR_MESSAGE);
     }
 }
