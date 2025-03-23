@@ -6,6 +6,8 @@ public class CoffeeShopApp {
         DefaultListModel<MenuItem> menuListModel = new DefaultListModel<>();
         Menu menu = new Menu(menuListModel);
         menu.loadMenuItems("./data/menu.csv");
+        
+        Log eventLog = Log.getInstance();
 
         OrderManager orderManager = new OrderManager();
         orderManager.loadOrdersFromFile();
@@ -17,6 +19,7 @@ public class CoffeeShopApp {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             System.out.println("Generating report...");
             ReportGenerator.generateSummaryReport(menu.getMenuMap(), orderManager.getOrdersMap(), orderManager.calculateTotalIncome());
+            eventLog.writeEventLogToFile();
         }));
     }
 }
