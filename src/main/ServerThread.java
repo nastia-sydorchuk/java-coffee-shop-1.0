@@ -64,6 +64,8 @@ public class ServerThread extends Thread {
         SwingUtilities.invokeLater(() -> {
             serverStatusLabel.setText(formattedHtml);
         });
+        
+        eventLog.addEventToLog(status);
 
         String consoleMessage = "Server " + serverId + ": " + message;
         eventLog.addEventToLog(consoleMessage);
