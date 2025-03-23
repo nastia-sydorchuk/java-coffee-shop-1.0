@@ -5,6 +5,8 @@ import java.awt.event.ActionEvent;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.*;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 
 public class CoffeeShopGUI extends JFrame {
 
@@ -15,7 +17,9 @@ public class CoffeeShopGUI extends JFrame {
     private CustomerIDsGenerator customerIDsGenerator;
     private DefaultListModel<String> orderQueueModel;
     private JList<String> orderQueueList;
-    private JPanel serverPanel1, serverPanel2;
+
+    private JTextArea serverTextArea1, serverTextArea2;
+    private JLabel itemDescriptionLabel;
 
     public CoffeeShopGUI(DefaultListModel<MenuItem> menuListModel, OrderManager orderManager) {
         this.menuListModel = menuListModel;
@@ -24,11 +28,13 @@ public class CoffeeShopGUI extends JFrame {
 
         setTitle("Watt a Brew! Order System");
         setSize(800, 600);
-        // this will prevent the window from being resized and being too small
         setMinimumSize(new Dimension(800, 600));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         initComponents();
+        
+        // Start server threads when GUI is launched
+        startServerThreads();
     }
 
     private void initComponents() {
@@ -53,6 +59,17 @@ public class CoffeeShopGUI extends JFrame {
         menuList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         menuList.setCellRenderer(new MenuItemRenderer());
 
+        menuList.addListSelectionListener(new ListSelectionListener() {
+            public void valueChanged(ListSelectionEvent e) {
+                if (!e.getValueIsAdjusting()) { 
+                    MenuItem selectedItem = menuList.getSelectedValue();
+                    if (selectedItem != null) {
+                        displayItemDescription(selectedItem);
+                    }
+                }
+            }
+        });
+
         JScrollPane menuScrollPane = new JScrollPane(menuList);
         menuScrollPane.setBorder(BorderFactory.createTitledBorder("Menu Items"));
 
@@ -76,7 +93,7 @@ public class CoffeeShopGUI extends JFrame {
         descriptionPanel.setLayout(new BorderLayout());
         descriptionPanel.setBorder(BorderFactory.createTitledBorder("Item Description"));
 
-        JLabel itemDescriptionLabel = new JLabel("Select an item to see details.");
+        itemDescriptionLabel = new JLabel("Select an item to see details.");
         itemDescriptionLabel.setFont(new Font("Arial", Font.ITALIC, 14));
         itemDescriptionLabel.setForeground(new Color(50, 50, 50));
         itemDescriptionLabel.setHorizontalAlignment(JLabel.CENTER);
@@ -88,8 +105,10 @@ public class CoffeeShopGUI extends JFrame {
         JScrollPane orderQueueScrollPane = new JScrollPane(orderQueueList);
         orderQueueScrollPane.setBorder(BorderFactory.createTitledBorder("Order Queue"));
 
-        serverPanel1 = createServerPanel("Server 1");
-        serverPanel2 = createServerPanel("Server 2");
+        serverTextArea1 = createServerTextArea();
+        serverTextArea2 = createServerTextArea();
+        JPanel serverPanel1 = createServerPanel("Server 1", serverTextArea1);
+        JPanel serverPanel2 = createServerPanel("Server 2", serverTextArea2);
 
         JPanel serversPanel = new JPanel(new GridLayout(1, 2, 10, 10));
         serversPanel.add(serverPanel1);
@@ -114,17 +133,29 @@ public class CoffeeShopGUI extends JFrame {
         getContentPane().add(serversPanel, BorderLayout.EAST);
     }
 
-    // Helper method to create a styled server panel
-    private JPanel createServerPanel(String title) {
-        JPanel panel = new JPanel();
+    private JTextArea createServerTextArea() {
+        JTextArea textArea = new JTextArea(6, 20);
+        textArea.setLineWrap(true);
+        textArea.setWrapStyleWord(true);
+        textArea.setEditable(false);
+        return textArea;
+    }
+
+    private JPanel createServerPanel(String title, JTextArea textArea) {
+        JPanel panel = new JPanel(new BorderLayout());
         panel.setBackground(Color.WHITE);
         panel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createLineBorder(new Color(7, 23, 55)), title));
-        panel.setPreferredSize(new Dimension(200, 100));
-        panel.add(new JLabel("Idle", SwingConstants.CENTER));
+        panel.setPreferredSize(new Dimension(200, 150));
+        panel.add(new JScrollPane(textArea), BorderLayout.CENTER);
         return panel;
     }
 
-    // Function to handle placing an order (Uses OrderManager)
+    // Starts two server threads to process orders
+    private void startServerThreads() {
+        new ServerThread(1, orderManager, serverTextArea1, this).start();
+        new ServerThread(2, orderManager, serverTextArea2, this).start();
+    }
+
     private void placeOrder(ActionEvent e) {
         String customerID = customerIDsGenerator.generateCustomerID();
         List<MenuItem> selectedItems = new ArrayList<>(menuList.getSelectedValuesList());
@@ -135,15 +166,29 @@ public class CoffeeShopGUI extends JFrame {
         }
 
         orderManager.placeOrder(customerID, selectedItems, false);
-
         updateOrderQueue(customerID, selectedItems);
     }
 
     private void updateOrderQueue(String customerID, List<MenuItem> orderedItems) {
         for (MenuItem item : orderedItems) {
             String orderText = customerID + " - " + item.getName() + " (£" + String.format("%.2f", item.getPrice()) + ")";
-            orderQueueModel.addElement(orderText);  // Add new order to the queue list
+            orderQueueModel.addElement(orderText);
         }
+    }
+
+    public void removeProcessedOrder(String customerID) {
+        SwingUtilities.invokeLater(() -> {
+            for (int i = 0; i < orderQueueModel.size(); i++) {
+                if (orderQueueModel.get(i).startsWith(customerID)) {
+                    orderQueueModel.remove(i);
+                    i--;
+                }
+            }
+        });
+    }
+
+    private void displayItemDescription(MenuItem item) {
+        itemDescriptionLabel.setText("<html><b>" + item.getName() + ":</b> " + item.getDescription() + "</html>");
     }
 
     private void displayError(String errorMessage) {

@@ -130,7 +130,6 @@ public class Order{
     // Method for printing order details
     @Override
     public String toString() {
-           return String.format("Order{id='%s', customerId='%s', timestamp='%s', item=%s}",
-                  this.orderID, this.customerID, this.timestamp, this.item);
+        return "Order ID: " + orderID + ", Customer: " + customerID + ", Item: " + item.getName() + ", Time: " + timestamp;
     }
 }

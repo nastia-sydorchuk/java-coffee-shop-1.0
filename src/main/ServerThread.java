@@ -1,0 +1,60 @@
+package main;
+
+import java.util.concurrent.TimeUnit;
+import javax.swing.*;
+
+public class ServerThread extends Thread {
+    private int serverId;
+    private OrderManager orderManager;
+    private JTextArea serverTextArea;
+    private CoffeeShopGUI gui;
+
+    public ServerThread(int id, OrderManager manager, JTextArea textArea, CoffeeShopGUI gui) {
+        this.serverId = id;
+        this.orderManager = manager;
+        this.serverTextArea = textArea;
+        this.gui = gui;
+    }
+
+    @Override
+    public void run() {
+        while (true) {
+            try {
+                // Retrieve next full customer order batch
+                OrderBatch orderBatch = orderManager.getNextOrderBatch();
+                String customerID = orderBatch.getCustomerID();
+
+                logAndUpdate("Server " + serverId + " processing Customer: " + customerID);
+
+                StringBuilder preparedItems = new StringBuilder("Completed Items:\n");
+
+                // Simulate processing time for each item in the order
+                for (Order order : orderBatch.getOrders()) {
+                    String itemName = order.getItem().getName();
+                    logAndUpdate("Server " + serverId + " Processing Item: " + itemName);
+                    TimeUnit.SECONDS.sleep(6);
+                    preparedItems.append("Completed Item: ").append(itemName).append("\n");
+                    logAndUpdate(preparedItems.toString());
+                }
+
+                // Mark batch as complete
+                logAndUpdate("Server " + serverId + " completed order for Customer: " + customerID);
+
+                // Remove processed customer order from the GUI queue
+                gui.removeProcessedOrder(customerID);
+
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                logAndUpdate("Server " + serverId + " was interrupted!");
+                System.err.println("Server " + serverId + " was interrupted.");
+            }
+        }
+    }
+
+    private void logAndUpdate(String status) {
+        SwingUtilities.invokeLater(() -> {
+            serverTextArea.setText(status);
+        });
+        System.out.println(status);
+    }
+}
