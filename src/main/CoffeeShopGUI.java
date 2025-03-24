@@ -3,12 +3,13 @@ package main;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
-public class CoffeeShopGUI extends JFrame {
+public class CoffeeShopGUI extends JFrame implements Observer{
 
     private JList<MenuItem> menuList;
     private JButton orderButton;
@@ -17,7 +18,7 @@ public class CoffeeShopGUI extends JFrame {
     private CustomerIDsGenerator customerIDsGenerator;
     private DefaultListModel<String> orderQueueModel;
     private JList<String> orderQueueList;
-
+    private ServerThread serverThread1, serverThread2;
     private JTextArea serverTextArea1, serverTextArea2;
     private JLabel itemDescriptionLabel;
 
@@ -36,6 +37,16 @@ public class CoffeeShopGUI extends JFrame {
         // Start server threads when GUI is launched
         startServerThreads();
     }
+    
+    @Override
+	public void update() {
+		   	
+    	synchronized(this) {
+    		
+    		serverTextArea1.setText(serverThread1.getStatus());
+    		serverTextArea2.setText(serverThread2.getStatus());
+    	}
+	}
 
     private void initComponents() {
         getContentPane().setBackground(new Color(7, 23, 55));
@@ -152,8 +163,11 @@ public class CoffeeShopGUI extends JFrame {
 
     // Starts two server threads to process orders
     private void startServerThreads() {
-        new ServerThread(1, orderManager, serverTextArea1, this).start();
-        new ServerThread(2, orderManager, serverTextArea2, this).start();
+        serverThread1 = new ServerThread(1, orderManager, serverTextArea1, this);
+        serverThread2 = new ServerThread(2, orderManager, serverTextArea2, this);
+        
+        serverThread1.start();
+        serverThread2.start();
     }
 
     private void placeOrder(ActionEvent e) {
@@ -194,4 +208,5 @@ public class CoffeeShopGUI extends JFrame {
     private void displayError(String errorMessage) {
         JOptionPane.showMessageDialog(this, errorMessage, "Error", JOptionPane.ERROR_MESSAGE);
     }
+
 }
