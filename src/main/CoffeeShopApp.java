@@ -6,6 +6,8 @@ public class CoffeeShopApp {
         DefaultListModel<MenuItem> menuListModel = new DefaultListModel<>();
         Menu menu = new Menu(menuListModel);
         menu.loadMenuItems("./data/menu.csv");
+        
+        Log eventLog = Log.getInstance();
 
         Log eventLog = Log.getInstance();
 
