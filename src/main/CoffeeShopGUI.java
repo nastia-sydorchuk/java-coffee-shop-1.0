@@ -27,12 +27,13 @@ public class CoffeeShopGUI extends JFrame {
         this.customerIDsGenerator = new CustomerIDsGenerator(orderManager.getCustomerIDs());
 
         setTitle("Watt a Brew! Order System");
+        setIconImage(new ImageIcon("./data/icons/coffee-shop.png").getImage());
         setSize(800, 600);
         setMinimumSize(new Dimension(800, 600));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         initComponents();
-        
+
         // Start server threads when GUI is launched
         startServerThreads();
     }
@@ -61,7 +62,7 @@ public class CoffeeShopGUI extends JFrame {
 
         menuList.addListSelectionListener(new ListSelectionListener() {
             public void valueChanged(ListSelectionEvent e) {
-                if (!e.getValueIsAdjusting()) { 
+                if (!e.getValueIsAdjusting()) {
                     MenuItem selectedItem = menuList.getSelectedValue();
                     if (selectedItem != null) {
                         displayItemDescription(selectedItem);
@@ -194,4 +195,13 @@ public class CoffeeShopGUI extends JFrame {
     private void displayError(String errorMessage) {
         JOptionPane.showMessageDialog(this, errorMessage, "Error", JOptionPane.ERROR_MESSAGE);
     }
+
+    public void addOrdersToQueue(String customerID, List<Order> orderedItems) {
+        for (Order order : orderedItems) {
+            String text = customerID + " - " + order.getItem().getName() + " (£"
+                    + String.format("%.2f", order.getItem().getPrice()) + ")";
+            orderQueueModel.addElement(text);
+        }
+    }
+
 }
