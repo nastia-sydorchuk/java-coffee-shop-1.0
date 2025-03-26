@@ -8,12 +8,14 @@ public class ServerThread extends Thread {
     private OrderManager orderManager;
     private JTextArea serverTextArea;
     private CoffeeShopGUI gui;
+    private Log eventLog;
 
     public ServerThread(int id, OrderManager manager, JTextArea textArea, CoffeeShopGUI gui) {
         this.serverId = id;
         this.orderManager = manager;
         this.serverTextArea = textArea;
         this.gui = gui;
+        this.eventLog = Log.getInstance();
     }
 
     @Override
@@ -55,6 +57,8 @@ public class ServerThread extends Thread {
         SwingUtilities.invokeLater(() -> {
             serverTextArea.setText(status);
         });
+        
+        eventLog.addEventToLog(status);
         System.out.println(status);
     }
 }
