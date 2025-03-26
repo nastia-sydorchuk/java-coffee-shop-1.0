@@ -1,9 +1,12 @@
 package main;
+
 import java.io.*;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.function.Consumer;
+
 import main.exceptions.InvalidCustomerException;
 import main.exceptions.InvalidOrderException;
 
@@ -128,8 +131,10 @@ public class OrderManager {
         }
     }
 
-    public void loadOrdersFromFile() {
+    public Map<String, List<Order>> loadOrdersAndReturnBatches() {
         File file = new File(filename);
+        Map<String, List<Order>> batchMap = new LinkedHashMap<>();
+
         try (Scanner scanner = new Scanner(file)) {
             while (scanner.hasNextLine()) {
                 String inputLine = scanner.nextLine();
@@ -138,12 +143,49 @@ public class OrderManager {
                     this.addOrder(order);
                     this.extractCustomerID(order);
                     this.updateCustomerOrders(order);
+
+                    batchMap.putIfAbsent(order.getCustomerID(), new ArrayList<>());
+                    batchMap.get(order.getCustomerID()).add(order);
                 } catch (InvalidOrderException e) {
-                    System.err.println(e.getMessage());
+                    System.err.println("Failed to parse order: " + e.getMessage());
                 }
             }
         } catch (FileNotFoundException e) {
-            System.out.println(filename + " not found.");
+            System.out.println("File not found: " + filename);
+        }
+
+        return batchMap;
+    }
+
+    public void loadOrdersFromFileAndQueue(Consumer<OrderBatch> guiUpdater) {
+        File file = new File(filename);
+        Map<String, List<Order>> batchMap = new LinkedHashMap<>();
+
+        try (Scanner scanner = new Scanner(file)) {
+            while (scanner.hasNextLine()) {
+                String inputLine = scanner.nextLine();
+                try {
+                    Order order = Order.parseOrderFromLine(inputLine);
+                    this.addOrder(order);
+                    this.extractCustomerID(order);
+                    this.updateCustomerOrders(order);
+
+                    batchMap.putIfAbsent(order.getCustomerID(), new ArrayList<>());
+                    batchMap.get(order.getCustomerID()).add(order);
+
+                } catch (InvalidOrderException e) {
+                    System.err.println("Failed to parse order: " + e.getMessage());
+                }
+            }
+
+            for (Map.Entry<String, List<Order>> entry : batchMap.entrySet()) {
+                OrderBatch batch = new OrderBatch(entry.getKey(), entry.getValue());
+                orderQueue.put(batch);
+                guiUpdater.accept(batch); // callback to GUI
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
@@ -179,5 +221,9 @@ public class OrderManager {
             totalIncome += Discount.applyDiscount(categoryCount, totalAmount);
         }
         return totalIncome;
+    }
+
+    public BlockingQueue<OrderBatch> getNextOrderQueue() {
+        return orderQueue;
     }
 }

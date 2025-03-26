@@ -4,6 +4,9 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
@@ -18,8 +21,12 @@ public class CoffeeShopGUI extends JFrame {
     private DefaultListModel<String> orderQueueModel;
     private JList<String> orderQueueList;
 
-    private JTextArea serverTextArea1, serverTextArea2;
+    private JLabel serverStatusLabel1, serverStatusLabel2;
     private JLabel itemDescriptionLabel;
+
+    private final Map<String, HighlightState> highlightedItems = new ConcurrentHashMap<>();
+    private final Color SERVER1_COLOR = new Color(255, 255, 153); // pale yellow
+    private final Color SERVER2_COLOR = new Color(204, 255, 229); // mint green
 
     public CoffeeShopGUI(DefaultListModel<MenuItem> menuListModel, OrderManager orderManager) {
         this.menuListModel = menuListModel;
@@ -27,12 +34,13 @@ public class CoffeeShopGUI extends JFrame {
         this.customerIDsGenerator = new CustomerIDsGenerator(orderManager.getCustomerIDs());
 
         setTitle("Watt a Brew! Order System");
+        setIconImage(new ImageIcon("./data/icons/coffee-shop.png").getImage());
         setSize(800, 600);
         setMinimumSize(new Dimension(800, 600));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         initComponents();
-        
+
         // Start server threads when GUI is launched
         startServerThreads();
     }
@@ -61,7 +69,7 @@ public class CoffeeShopGUI extends JFrame {
 
         menuList.addListSelectionListener(new ListSelectionListener() {
             public void valueChanged(ListSelectionEvent e) {
-                if (!e.getValueIsAdjusting()) { 
+                if (!e.getValueIsAdjusting()) {
                     MenuItem selectedItem = menuList.getSelectedValue();
                     if (selectedItem != null) {
                         displayItemDescription(selectedItem);
@@ -102,13 +110,14 @@ public class CoffeeShopGUI extends JFrame {
 
         orderQueueModel = new DefaultListModel<>();
         orderQueueList = new JList<>(orderQueueModel);
+        orderQueueList.setCellRenderer(new OrderQueueRenderer());
         JScrollPane orderQueueScrollPane = new JScrollPane(orderQueueList);
         orderQueueScrollPane.setBorder(BorderFactory.createTitledBorder("Order Queue"));
 
-        serverTextArea1 = createServerTextArea();
-        serverTextArea2 = createServerTextArea();
-        JPanel serverPanel1 = createServerPanel("Server 1", serverTextArea1);
-        JPanel serverPanel2 = createServerPanel("Server 2", serverTextArea2);
+        serverStatusLabel1 = createServerStatusLabel();
+        serverStatusLabel2 = createServerStatusLabel();
+        JPanel serverPanel1 = createServerPanel("Server 1", serverStatusLabel1, SERVER1_COLOR);
+        JPanel serverPanel2 = createServerPanel("Server 2", serverStatusLabel2, SERVER2_COLOR);
 
         JPanel serversPanel = new JPanel(new GridLayout(1, 2, 10, 10));
         serversPanel.add(serverPanel1);
@@ -133,27 +142,29 @@ public class CoffeeShopGUI extends JFrame {
         getContentPane().add(serversPanel, BorderLayout.EAST);
     }
 
-    private JTextArea createServerTextArea() {
-        JTextArea textArea = new JTextArea(6, 20);
-        textArea.setLineWrap(true);
-        textArea.setWrapStyleWord(true);
-        textArea.setEditable(false);
-        return textArea;
+    private JLabel createServerStatusLabel() {
+        JLabel label = new JLabel();
+        label.setVerticalAlignment(SwingConstants.TOP);
+        label.setHorizontalAlignment(SwingConstants.CENTER);
+        label.setOpaque(false);
+        label.setFont(new Font("SansSerif", Font.PLAIN, 16));
+        return label;
     }
 
-    private JPanel createServerPanel(String title, JTextArea textArea) {
+    private JPanel createServerPanel(String title, JLabel label, Color bgColor) {
         JPanel panel = new JPanel(new BorderLayout());
-        panel.setBackground(Color.WHITE);
-        panel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createLineBorder(new Color(7, 23, 55)), title));
+        panel.setBackground(bgColor);
+        panel.setBorder(BorderFactory.createTitledBorder(
+                BorderFactory.createLineBorder(new Color(7, 23, 55)), title));
         panel.setPreferredSize(new Dimension(200, 150));
-        panel.add(new JScrollPane(textArea), BorderLayout.CENTER);
+        panel.add(label, BorderLayout.CENTER);
         return panel;
     }
 
     // Starts two server threads to process orders
     private void startServerThreads() {
-        new ServerThread(1, orderManager, serverTextArea1, this).start();
-        new ServerThread(2, orderManager, serverTextArea2, this).start();
+        new ServerThread(1, orderManager, serverStatusLabel1, this).start();
+        new ServerThread(2, orderManager, serverStatusLabel2, this).start();
     }
 
     private void placeOrder(ActionEvent e) {
@@ -194,4 +205,82 @@ public class CoffeeShopGUI extends JFrame {
     private void displayError(String errorMessage) {
         JOptionPane.showMessageDialog(this, errorMessage, "Error", JOptionPane.ERROR_MESSAGE);
     }
+
+    public void addOrdersToQueue(String customerID, List<Order> orderedItems) {
+        for (Order order : orderedItems) {
+            String text = customerID + " - " + order.getItem().getName() + " (£"
+                    + String.format("%.2f", order.getItem().getPrice()) + ")";
+            orderQueueModel.addElement(text);
+        }
+    }
+
+    public void highlightQueueItem(String itemText, int serverId) {
+        highlightedItems.put(itemText, new HighlightState(serverId, false));
+        SwingUtilities.invokeLater(orderQueueList::repaint);
+    }
+
+    public void markItemCompleted(String itemText) {
+        HighlightState state = highlightedItems.get(itemText);
+        if (state != null) {
+            state.completed = true;
+            SwingUtilities.invokeLater(orderQueueList::repaint);
+        }
+        System.out.println("Marked completed: " + itemText);
+
+    }
+
+    public void removeHighlight(String itemText) {
+        highlightedItems.remove(itemText);
+        SwingUtilities.invokeLater(orderQueueList::repaint);
+    }
+
+    private class OrderQueueRenderer extends DefaultListCellRenderer {
+        private final Color SERVER1_ACTIVE = new Color(255, 255, 153); // pale yellow
+        private final Color SERVER2_ACTIVE = new Color(204, 255, 229); // pale green
+        private final Color SERVER1_DONE = new Color(204, 204, 0); // darker yellow
+        private final Color SERVER2_DONE = new Color(102, 204, 153); // darker green
+        private final Color DEFAULT_COLOR = Color.WHITE;
+
+        @Override
+        public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                boolean isSelected, boolean cellHasFocus) {
+            JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+            String itemText = value.toString();
+
+            HighlightState state = highlightedItems.get(itemText);
+            if (state != null) {
+                if (state.serverId == 1) {
+                    label.setBackground(state.completed ? SERVER1_DONE : SERVER1_ACTIVE);
+                } else if (state.serverId == 2) {
+                    label.setBackground(state.completed ? SERVER2_DONE : SERVER2_ACTIVE);
+                }
+            } else {
+                label.setBackground(DEFAULT_COLOR);
+            }
+
+            label.setOpaque(true);
+            label.setForeground(Color.BLACK);
+
+            return label;
+        }
+    }
+
+    private static class HighlightState {
+        int serverId;
+        boolean completed;
+
+        HighlightState(int serverId, boolean completed) {
+            this.serverId = serverId;
+            this.completed = completed;
+        }
+    }
+
+    public JLabel getServerLabel1() {
+        return serverStatusLabel1;
+    }
+
+    public JLabel getServerLabel2() {
+        return serverStatusLabel2;
+    }
+
 }

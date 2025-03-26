@@ -6,14 +6,21 @@ public class CoffeeShopApp {
         DefaultListModel<MenuItem> menuListModel = new DefaultListModel<>();
         Menu menu = new Menu(menuListModel);
         menu.loadMenuItems("./data/menu.csv");
-        
+
         Log eventLog = Log.getInstance();
 
         OrderManager orderManager = new OrderManager();
-        orderManager.loadOrdersFromFile();
 
         CoffeeShopGUI gui = new CoffeeShopGUI(menuListModel, orderManager);
         gui.setVisible(true);
+
+        new Thread(() -> {
+            orderManager.loadOrdersFromFileAndQueue(batch -> {
+                SwingUtilities.invokeLater(() -> {
+                    gui.addOrdersToQueue(batch.getCustomerID(), batch.getOrders());
+                });
+            });
+        }).start();
 
         //generate report on shutdown
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
