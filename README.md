@@ -14,32 +14,32 @@ Watt a Brew! is a coffee shop simulation project developed for the Advanced Soft
 
 ## Weekly Schedule (Weeks 6–12)
 **Week 6:** 
-- Complete Core Classes Implementation
-- Implement File Handling
-- Develop Simple GUI for order placement  
+- Complete Core Classes Implementation ✅
+- Implement File Handling ✅
+- Develop Simple GUI for order placement ✅
 
 **Week 7:**  
-- Implement Exception Handling
-- Develop Discount class and integration
-- Generate Sales report (on exit)
+- Implement Exception Handling ✅
+- Develop Discount class and integration ✅
+- Generate Sales report (on exit) ✅
 
 **Week 8:**  
-- Unit Testing using Junit
-- GUI Enhancement
-- Peer review and code refinement
-- Finalize and submit Stage 1 Group Report
+- Unit Testing using Junit ✅
+- GUI Enhancement ✅
+- Peer review and code refinement ✅
+- Finalize and submit Stage 1 Group Report ✅
 
 **Week 9:**  
-- Refactor code for multithreading
-- Implement Initial Threads
+- Refactor code for multithreading ✅
+- Implement Initial Threads ✅
 - Plan Synchronization and Design Patterns
 
 
 **Week 10:**  
-- Enhance GUI with real-time updates  
-- Implement Queue-based order handling
+- Enhance GUI with real-time updates ✅
+- Implement Queue-based order handling ✅
 - Thread Syncrhonization
-- Logging
+- Logging ✅
 
 **Week 11:**  
 - Perform comprehensive testing  
