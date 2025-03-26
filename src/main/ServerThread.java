@@ -33,8 +33,16 @@ public class ServerThread extends Thread {
                 // Simulate processing time for each item in the order
                 for (Order order : orderBatch.getOrders()) {
                     String itemName = order.getItem().getName();
+                    String queueText = customerID + " - " + itemName + " (£" +
+                            String.format("%.2f", order.getItem().getPrice()) + ")";
+
+                    // Highlight the item in the GUI queue
+                    gui.highlightQueueItem(queueText, serverId);
                     logAndUpdate("Server " + serverId + " Processing Item: " + itemName);
                     TimeUnit.SECONDS.sleep(6);
+
+                    // Remove highlight
+                    gui.removeHighlight(queueText);
                     preparedItems.append("Completed Item: ").append(itemName).append("\n");
                     logAndUpdate(preparedItems.toString());
                 }
@@ -57,7 +65,7 @@ public class ServerThread extends Thread {
         SwingUtilities.invokeLater(() -> {
             serverTextArea.setText(status);
         });
-        
+
         eventLog.addEventToLog(status);
         System.out.println(status);
     }

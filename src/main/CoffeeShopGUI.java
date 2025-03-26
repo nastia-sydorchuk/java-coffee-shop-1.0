@@ -21,6 +21,10 @@ public class CoffeeShopGUI extends JFrame {
     private JTextArea serverTextArea1, serverTextArea2;
     private JLabel itemDescriptionLabel;
 
+    private final java.util.Map<String, Integer> highlightedItems = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Color SERVER1_COLOR = new Color(255, 255, 153); // pale yellow
+    private final Color SERVER2_COLOR = new Color(204, 255, 229); // mint green
+
     public CoffeeShopGUI(DefaultListModel<MenuItem> menuListModel, OrderManager orderManager) {
         this.menuListModel = menuListModel;
         this.orderManager = orderManager;
@@ -103,13 +107,14 @@ public class CoffeeShopGUI extends JFrame {
 
         orderQueueModel = new DefaultListModel<>();
         orderQueueList = new JList<>(orderQueueModel);
+        orderQueueList.setCellRenderer(new OrderQueueRenderer());
         JScrollPane orderQueueScrollPane = new JScrollPane(orderQueueList);
         orderQueueScrollPane.setBorder(BorderFactory.createTitledBorder("Order Queue"));
 
         serverTextArea1 = createServerTextArea();
         serverTextArea2 = createServerTextArea();
-        JPanel serverPanel1 = createServerPanel("Server 1", serverTextArea1);
-        JPanel serverPanel2 = createServerPanel("Server 2", serverTextArea2);
+        JPanel serverPanel1 = createServerPanel("Server 1", serverTextArea1, SERVER1_COLOR);
+        JPanel serverPanel2 = createServerPanel("Server 2", serverTextArea2, SERVER2_COLOR);
 
         JPanel serversPanel = new JPanel(new GridLayout(1, 2, 10, 10));
         serversPanel.add(serverPanel1);
@@ -142,10 +147,11 @@ public class CoffeeShopGUI extends JFrame {
         return textArea;
     }
 
-    private JPanel createServerPanel(String title, JTextArea textArea) {
+    private JPanel createServerPanel(String title, JTextArea textArea, Color bgColor) {
         JPanel panel = new JPanel(new BorderLayout());
-        panel.setBackground(Color.WHITE);
-        panel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createLineBorder(new Color(7, 23, 55)), title));
+        panel.setBackground(bgColor);
+        panel.setBorder(BorderFactory.createTitledBorder(
+                BorderFactory.createLineBorder(new Color(7, 23, 55)), title));
         panel.setPreferredSize(new Dimension(200, 150));
         panel.add(new JScrollPane(textArea), BorderLayout.CENTER);
         return panel;
@@ -201,6 +207,41 @@ public class CoffeeShopGUI extends JFrame {
             String text = customerID + " - " + order.getItem().getName() + " (£"
                     + String.format("%.2f", order.getItem().getPrice()) + ")";
             orderQueueModel.addElement(text);
+        }
+    }
+
+    public void highlightQueueItem(String itemText, int serverId) {
+        highlightedItems.put(itemText, serverId);
+        SwingUtilities.invokeLater(orderQueueList::repaint);
+    }
+
+    public void removeHighlight(String itemText) {
+        highlightedItems.remove(itemText);
+        SwingUtilities.invokeLater(orderQueueList::repaint);
+    }
+
+    private class OrderQueueRenderer extends DefaultListCellRenderer {
+        private final Color DEFAULT_COLOR = Color.WHITE;
+
+        @Override
+        public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                boolean isSelected, boolean cellHasFocus) {
+            JLabel label = (JLabel) super.getListCellRendererComponent(
+                    list, value, index, isSelected, cellHasFocus);
+
+            String itemText = value.toString();
+
+            if (highlightedItems.containsKey(itemText)) {
+                int serverId = highlightedItems.get(itemText);
+                label.setBackground(serverId == 1 ? SERVER1_COLOR : SERVER2_COLOR);
+            } else {
+                label.setBackground(DEFAULT_COLOR);
+            }
+
+            label.setOpaque(true);
+            label.setForeground(Color.BLACK);
+
+            return label;
         }
     }
 
