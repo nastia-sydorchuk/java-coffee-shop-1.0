@@ -11,7 +11,7 @@ import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
-public class CoffeeShopGUI extends JFrame {
+public class CoffeeShopGUI extends JFrame implements Observer{
 
     private JList<MenuItem> menuList;
     private JButton orderButton;
@@ -20,9 +20,11 @@ public class CoffeeShopGUI extends JFrame {
     private CustomerIDsGenerator customerIDsGenerator;
     private DefaultListModel<String> orderQueueModel;
     private JList<String> orderQueueList;
-
+    
     private JLabel serverStatusLabel1, serverStatusLabel2;
     private JLabel itemDescriptionLabel;
+    
+    private ServerThread serverThread1, serverThread2;
 
     private final Map<String, HighlightState> highlightedItems = new ConcurrentHashMap<>();
     private final Color SERVER1_COLOR = new Color(255, 255, 153); // pale yellow
@@ -44,6 +46,16 @@ public class CoffeeShopGUI extends JFrame {
         // Start server threads when GUI is launched
         startServerThreads();
     }
+    
+    @Override
+	public void update() {
+		   	
+    	synchronized(this) {
+    		
+    		serverStatusLabel1.setText(serverThread1.getStatus());
+    		serverStatusLabel2.setText(serverThread2.getStatus());
+    	}
+	}
 
     private void initComponents() {
         getContentPane().setBackground(new Color(7, 23, 55));
@@ -163,8 +175,12 @@ public class CoffeeShopGUI extends JFrame {
 
     // Starts two server threads to process orders
     private void startServerThreads() {
-        new ServerThread(1, orderManager, serverStatusLabel1, this).start();
-        new ServerThread(2, orderManager, serverStatusLabel2, this).start();
+
+    	serverThread1 = new ServerThread(1, orderManager, this);
+    	serverThread2 = new ServerThread(2, orderManager, this);
+        
+        serverThread1.start();
+        serverThread2.start();
     }
 
     private void placeOrder(ActionEvent e) {

@@ -1,25 +1,32 @@
 package main;
 
+import java.util.LinkedList;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
-import javax.swing.*;
 
-public class ServerThread extends Thread {
+
+public class ServerThread extends Thread implements Subject {
     private int serverId;
     private OrderManager orderManager;
-    private JLabel serverStatusLabel;
     private CoffeeShopGUI gui;
     private Log eventLog;
+    private String status;
+    private List<Observer> registeredObservers = new LinkedList<Observer>();
 
-    public ServerThread(int id, OrderManager manager, JLabel statusLabel, CoffeeShopGUI gui) {
+    public ServerThread(int id, OrderManager manager, CoffeeShopGUI gui) {
         this.serverId = id;
         this.orderManager = manager;
-        this.serverStatusLabel = statusLabel;
         this.gui = gui;
         this.eventLog = Log.getInstance();
+        this.registeredObservers.add(gui);
+        
     }
 
     @Override
     public void run() {
+    	
+    	logAndUpdate("ServerThread running with id " + serverId);
+    	
         while (true) {
             try {
                 // Retrieve next full customer order batch
@@ -54,6 +61,31 @@ public class ServerThread extends Thread {
             }
         }
     }
+    
+    @Override
+	public void registerObserver(Observer observer) {
+    	
+    	registeredObservers.add(observer);
+		
+	}
+    
+    @Override
+	public void removeObserver(Observer observer) {
+		
+		registeredObservers.remove(observer);
+		
+	}
+
+	@Override
+	public void notifyObservers() {
+		
+		for (Observer observer : registeredObservers){
+			
+			observer.update();
+			
+		}
+		
+	}
 
     private void logAndUpdate(String message) {
         String formattedHtml = "<html><div style='text-align:center; font-size:14px;'>"
@@ -61,12 +93,24 @@ public class ServerThread extends Thread {
                 + "<span>" + message + "</span>"
                 + "</div></html>";
 
-        SwingUtilities.invokeLater(() -> {
-            serverStatusLabel.setText(formattedHtml);
-        });
+        setStatus(formattedHtml);
+        notifyObservers();
 
         String consoleMessage = "Server " + serverId + ": " + message;
         eventLog.addEventToLog(consoleMessage);
         System.out.println(consoleMessage);
     }
+	
+	private void setStatus(String newStatus) {
+		
+		status = newStatus;
+		
+	}
+	
+	public String getStatus() {
+		
+		return status;
+		
+	}
+
 }
