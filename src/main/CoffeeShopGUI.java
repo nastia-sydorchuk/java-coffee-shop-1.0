@@ -12,7 +12,18 @@ import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
 public class CoffeeShopGUI extends JFrame implements Observer{
+    private CoffeeShopController controller;
 
+    public void setController(CoffeeShopController controller) {
+        this.controller = controller;
+    }
+
+    private void placeOrder(ActionEvent e) {
+        String customerID = customerIDsGenerator.generateCustomerID();
+        List<MenuItem> selectedItems = new ArrayList<>(menuList.getSelectedValuesList());
+        controller.placeOrder(customerID, selectedItems);
+    }
+    
     private JList<MenuItem> menuList;
     private JButton orderButton;
     private DefaultListModel<MenuItem> menuListModel;
