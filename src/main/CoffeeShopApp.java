@@ -14,13 +14,10 @@ public class CoffeeShopApp {
         CoffeeShopGUI gui = new CoffeeShopGUI(menuListModel, orderManager);
         gui.setVisible(true);
 
-        new Thread(() -> {
-            orderManager.loadOrdersFromFileAndQueue(batch -> {
-                SwingUtilities.invokeLater(() -> {
-                    gui.addOrdersToQueue(batch.getCustomerID(), batch.getOrders());
-                });
-            });
-        }).start();
+        CoffeeShopController controller = new CoffeeShopController(menu, orderManager, gui);
+        gui.setController(controller);
+
+        gui.setVisible(true);
 
         //generate report on shutdown
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
