@@ -1,18 +1,12 @@
 package main;
 
-import java.io.FileWriter;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 import javax.swing.*;
+import java.util.List;
 
 public class CoffeeShopController {
     private final Menu menu;
     private final OrderManager orderManager;
     private final CoffeeShopGUI gui;
-    
-    //Event log to keep track of events
-    private final List<String> eventLog = new ArrayList<>();
 
     public CoffeeShopController(Menu menu, OrderManager orderManager, CoffeeShopGUI gui) {
         this.menu = menu;
@@ -30,7 +24,6 @@ public class CoffeeShopController {
         }).start();
     }
 
-    //Method for placing an order
     public void placeOrder(String customerID, List<MenuItem> selectedItems) {
         if (selectedItems.isEmpty()) {
             gui.displayError("Please select at least one menu item.");
@@ -39,22 +32,5 @@ public class CoffeeShopController {
 
         orderManager.placeOrder(customerID, selectedItems, false);
         gui.updateOrderQueue(customerID, selectedItems);
-
-        eventLog.add("Customer " + customerID +  " added to queue.");
-    }
-
-    public void logEvent(String event) {
-        eventLog.add(event);
-    }
-
-    //Write the event log to a file
-    public void writeLogToFile() {
-        try (FileWriter writer = new FileWriter("eventLog.txt")) {
-            for (String logEntry : eventLog) {
-                writer.write(logEntry + System.lineSeparator());
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
     }
 }

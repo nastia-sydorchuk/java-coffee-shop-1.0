@@ -2,10 +2,7 @@ package main;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;
-import java.io.FileWriter;
-import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -21,28 +18,10 @@ public class CoffeeShopGUI extends JFrame implements Observer{
         this.controller = controller;
     }
 
-    public void setMenuItems(Collection<MenuItem> items) {
-    menuListModel.clear();
-    for (MenuItem item : items) {
-        menuListModel.addElement(item);
-    }
-}
-
     private void placeOrder(ActionEvent e) {
         String customerID = customerIDsGenerator.generateCustomerID();
         List<MenuItem> selectedItems = new ArrayList<>(menuList.getSelectedValuesList());
-
-        if (selectedItems.isEmpty()) {
-            displayError("Please select at least one menu item.");
-            return;
-        }  
-        
         controller.placeOrder(customerID, selectedItems);
-
-        controller.logEvent("Customer " + customerID + " placed an order: " + selectedItems);
-
-        System.out.println("DEBUG: Place Order button clicked");
-
     }
     
     private JList<MenuItem> menuList;
@@ -74,13 +53,6 @@ public class CoffeeShopGUI extends JFrame implements Observer{
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         initComponents();
-
-        addWindowListener(new java.awt.event.WindowAdapter() {
-            @Override
-            public void windowClosing(java.awt.event.WindowEvent windowEvent) {
-                controller.writeLogToFile();
-            }
-        });
 
         // Start server threads when GUI is launched
         startServerThreads();
@@ -222,12 +194,23 @@ public class CoffeeShopGUI extends JFrame implements Observer{
         serverThread2.start();
     }
 
-    public void updateOrderQueue(String customerID, List<MenuItem> orderedItems) {
+    private void placeOrder(ActionEvent e) {
+        String customerID = customerIDsGenerator.generateCustomerID();
+        List<MenuItem> selectedItems = new ArrayList<>(menuList.getSelectedValuesList());
+
+        if (selectedItems.isEmpty()) {
+            displayError("Please select at least one menu item.");
+            return;
+        }
+
+        orderManager.placeOrder(customerID, selectedItems, false);
+        updateOrderQueue(customerID, selectedItems);
+    }
+
+    private void updateOrderQueue(String customerID, List<MenuItem> orderedItems) {
         for (MenuItem item : orderedItems) {
             String orderText = customerID + " - " + item.getName() + " (£" + String.format("%.2f", item.getPrice()) + ")";
             orderQueueModel.addElement(orderText);
-
-            controller.logEvent("Customer " + customerID + " added to the queue.");
         }
     }
 
@@ -246,7 +229,7 @@ public class CoffeeShopGUI extends JFrame implements Observer{
         itemDescriptionLabel.setText("<html><b>" + item.getName() + ":</b> " + item.getDescription() + "</html>");
     }
 
-    public void displayError(String errorMessage) {
+    private void displayError(String errorMessage) {
         JOptionPane.showMessageDialog(this, errorMessage, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
@@ -269,9 +252,6 @@ public class CoffeeShopGUI extends JFrame implements Observer{
             state.completed = true;
             SwingUtilities.invokeLater(orderQueueList::repaint);
         }
-
-        controller.logEvent("Order completed: " + itemText);
-
         System.out.println("Marked completed: " + itemText);
 
     }
@@ -329,4 +309,5 @@ public class CoffeeShopGUI extends JFrame implements Observer{
     public JLabel getServerLabel2() {
         return serverStatusLabel2;
     }
+
 }
