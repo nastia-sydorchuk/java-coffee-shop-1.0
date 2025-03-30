@@ -3,10 +3,10 @@ package main;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
@@ -14,16 +14,6 @@ import javax.swing.event.ListSelectionListener;
 public class CoffeeShopGUI extends JFrame implements Observer{
     private CoffeeShopController controller;
 
-    public void setController(CoffeeShopController controller) {
-        this.controller = controller;
-    }
-
-    private void placeOrder(ActionEvent e) {
-        String customerID = customerIDsGenerator.generateCustomerID();
-        List<MenuItem> selectedItems = new ArrayList<>(menuList.getSelectedValuesList());
-        controller.placeOrder(customerID, selectedItems);
-    }
-    
     private JList<MenuItem> menuList;
     private JButton orderButton;
     private DefaultListModel<MenuItem> menuListModel;
@@ -39,7 +29,9 @@ public class CoffeeShopGUI extends JFrame implements Observer{
 
     private final Map<String, HighlightState> highlightedItems = new ConcurrentHashMap<>();
     private final Color SERVER1_COLOR = new Color(255, 255, 153); // pale yellow
-    private final Color SERVER2_COLOR = new Color(204, 255, 229); // mint green
+    private final Color SERVER2_COLOR = new Color(204, 255, 229); //mint green
+
+    private JSlider speedSlider;
 
     public CoffeeShopGUI(DefaultListModel<MenuItem> menuListModel, OrderManager orderManager) {
         this.menuListModel = menuListModel;
@@ -56,6 +48,31 @@ public class CoffeeShopGUI extends JFrame implements Observer{
 
         // Start server threads when GUI is launched
         startServerThreads();
+    }
+
+    public void setController(CoffeeShopController controller) {
+        this.controller = controller;
+    }
+
+    public void setMenuItems(Collection<MenuItem> items) {
+    menuListModel.clear();
+    for (MenuItem item : items) {
+        menuListModel.addElement(item);
+    }
+}
+    private void placeOrder(ActionEvent e) {
+        String customerID = customerIDsGenerator.generateCustomerID();
+        List<MenuItem> selectedItems = new ArrayList<>(menuList.getSelectedValuesList());
+
+        if (selectedItems.isEmpty()) {
+            displayError("Please select at least one menu item.");
+            return;
+        }  
+        
+        controller.placeOrder(customerID, selectedItems);
+
+        System.out.println("DEBUG: Place Order button clicked");
+
     }
     
     @Override
@@ -86,15 +103,46 @@ public class CoffeeShopGUI extends JFrame implements Observer{
         headerPanel.add(logoLabel);
         headerPanel.add(titleLabel);
 
-        menuList = new JList<>(menuListModel);
-        menuList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
-        menuList.setCellRenderer(new MenuItemRenderer());
+         // Add the slider for speed control
+        speedSlider = new JSlider(JSlider.HORIZONTAL, 100, 2000, SimulationSettings.getSpeed());
+        speedSlider.setMajorTickSpacing(500);
+        speedSlider.setMinorTickSpacing(100);
+        speedSlider.setPaintTicks(true);
+        speedSlider.setPaintLabels(true);
+        speedSlider.addChangeListener(e -> {
+            int newSpeed = speedSlider.getValue();
+            SimulationSettings.setSpeed(newSpeed);
+            System.out.println("Simulation speed set to: " + newSpeed + " ms");
+    });
 
-        menuList.addListSelectionListener(new ListSelectionListener() {
-            public void valueChanged(ListSelectionEvent e) {
-                if (!e.getValueIsAdjusting()) {
-                    MenuItem selectedItem = menuList.getSelectedValue();
-                    if (selectedItem != null) {
+    // Create the control panel for the simulation speed slider
+    JPanel controlPanel = new JPanel();
+    controlPanel.setBackground(new Color(7, 23, 55)); // Sets background color
+    
+    // Create the label for the slider
+    JLabel speedLabel = new JLabel("Simulation Speed:");
+    speedLabel.setForeground(Color.WHITE); 
+    controlPanel.add(speedLabel);
+    
+    // Add the slider to the control panel
+    controlPanel.add(speedSlider);
+
+    // Add the control panel to the GUI
+    getContentPane().add(controlPanel, BorderLayout.SOUTH);
+
+    JPanel centerPanel = new JPanel();
+    centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
+    centerPanel.setBackground(new Color(7, 23, 55));
+
+    menuList = new JList<>(menuListModel);
+    menuList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+    menuList.setCellRenderer(new MenuItemRenderer());
+
+    menuList.addListSelectionListener(new ListSelectionListener() {
+        public void valueChanged(ListSelectionEvent e) {
+            if (!e.getValueIsAdjusting()) {
+                MenuItem selectedItem = menuList.getSelectedValue();
+                if (selectedItem != null) {
                         displayItemDescription(selectedItem);
                     }
                 }
@@ -147,11 +195,11 @@ public class CoffeeShopGUI extends JFrame implements Observer{
         serversPanel.add(serverPanel2);
         serversPanel.setBackground(new Color(7, 23, 55));
 
-        // MAIN PANEL LAYOUT
-        JPanel centerPanel = new JPanel();
-        centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
-        centerPanel.setBackground(new Color(7, 23, 55));
+        JPanel southPanel = new JPanel(new BorderLayout());
+        southPanel.add(orderQueueScrollPane, BorderLayout.CENTER);
+        southPanel.add(controlPanel, BorderLayout.SOUTH);
 
+        // MAIN PANEL LAYOUT
         centerPanel.add(menuScrollPane);
         centerPanel.add(Box.createVerticalStrut(15));
         centerPanel.add(customerOrderPanel);
@@ -161,8 +209,8 @@ public class CoffeeShopGUI extends JFrame implements Observer{
 
         getContentPane().add(headerPanel, BorderLayout.NORTH);
         getContentPane().add(centerPanel, BorderLayout.CENTER);
-        getContentPane().add(orderQueueScrollPane, BorderLayout.SOUTH);
         getContentPane().add(serversPanel, BorderLayout.EAST);
+        getContentPane().add(southPanel, BorderLayout.SOUTH);
     }
 
     private JLabel createServerStatusLabel() {
@@ -194,20 +242,7 @@ public class CoffeeShopGUI extends JFrame implements Observer{
         serverThread2.start();
     }
 
-    private void placeOrder(ActionEvent e) {
-        String customerID = customerIDsGenerator.generateCustomerID();
-        List<MenuItem> selectedItems = new ArrayList<>(menuList.getSelectedValuesList());
-
-        if (selectedItems.isEmpty()) {
-            displayError("Please select at least one menu item.");
-            return;
-        }
-
-        orderManager.placeOrder(customerID, selectedItems, false);
-        updateOrderQueue(customerID, selectedItems);
-    }
-
-    private void updateOrderQueue(String customerID, List<MenuItem> orderedItems) {
+    public void updateOrderQueue(String customerID, List<MenuItem> orderedItems) {
         for (MenuItem item : orderedItems) {
             String orderText = customerID + " - " + item.getName() + " (£" + String.format("%.2f", item.getPrice()) + ")";
             orderQueueModel.addElement(orderText);
@@ -229,7 +264,7 @@ public class CoffeeShopGUI extends JFrame implements Observer{
         itemDescriptionLabel.setText("<html><b>" + item.getName() + ":</b> " + item.getDescription() + "</html>");
     }
 
-    private void displayError(String errorMessage) {
+    public void displayError(String errorMessage) {
         JOptionPane.showMessageDialog(this, errorMessage, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
@@ -252,6 +287,7 @@ public class CoffeeShopGUI extends JFrame implements Observer{
             state.completed = true;
             SwingUtilities.invokeLater(orderQueueList::repaint);
         }
+
         System.out.println("Marked completed: " + itemText);
 
     }
@@ -309,5 +345,4 @@ public class CoffeeShopGUI extends JFrame implements Observer{
     public JLabel getServerLabel2() {
         return serverStatusLabel2;
     }
-
 }
