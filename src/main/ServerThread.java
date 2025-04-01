@@ -45,7 +45,9 @@ public class ServerThread extends Thread implements Subject {
                     gui.highlightQueueItem(queueText, serverId);
 
                     logAndUpdate("Processing item: " + itemName);
-                    TimeUnit.SECONDS.sleep(6);
+                    int speed = SimulationSettings.getSpeed();
+                    TimeUnit.SECONDS.sleep(speed);
+                    System.out.println(speed);
 
                     gui.markItemCompleted(queueText);
                 }
