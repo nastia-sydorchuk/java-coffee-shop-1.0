@@ -1,4 +1,6 @@
-package main;
+package main.helpers;
+
+import main.enums.Category;
 
 import java.util.Map;
 

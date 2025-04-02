@@ -1,30 +1,32 @@
-package main;
+package main.views;
+
+import main.SimulationSettings;
+import main.controllers.CoffeeShopController;
+import main.model.*;
+import main.interfaces.Observer;
+import main.model.MenuItem;
+import main.threads.ServerThread;
 
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.util.ArrayList;
-import java.util.Collection;
+import java.awt.event.ActionListener;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.swing.*;
-import javax.swing.event.ListSelectionEvent;
-import javax.swing.event.ListSelectionListener;
+import javax.swing.event.ChangeListener;
 
-public class CoffeeShopGUI extends JFrame implements Observer{
+public class CoffeeShopGUI extends JFrame implements Observer {
     private CoffeeShopController controller;
 
     private JList<MenuItem> menuList;
     private JButton orderButton;
     private DefaultListModel<MenuItem> menuListModel;
     private OrderManager orderManager;
-    private CustomerIDsGenerator customerIDsGenerator;
     private DefaultListModel<String> orderQueueModel;
     private JList<String> orderQueueList;
     
     private JLabel serverStatusLabel1, serverStatusLabel2;
-    private JLabel itemDescriptionLabel;
-    
+
     private ServerThread serverThread1, serverThread2;
 
     private final Map<String, HighlightState> highlightedItems = new ConcurrentHashMap<>();
@@ -36,7 +38,6 @@ public class CoffeeShopGUI extends JFrame implements Observer{
     public CoffeeShopGUI(DefaultListModel<MenuItem> menuListModel, OrderManager orderManager) {
         this.menuListModel = menuListModel;
         this.orderManager = orderManager;
-        this.customerIDsGenerator = new CustomerIDsGenerator(orderManager.getCustomerIDs());
 
         setTitle("Watt a Brew! Order System");
         setIconImage(new ImageIcon("./data/icons/coffee-shop.png").getImage());
@@ -50,31 +51,14 @@ public class CoffeeShopGUI extends JFrame implements Observer{
         startServerThreads();
     }
 
-    public void setController(CoffeeShopController controller) {
-        this.controller = controller;
+    public JList<MenuItem> getMenuList() {
+        return menuList;
     }
 
-    public void setMenuItems(Collection<MenuItem> items) {
-    menuListModel.clear();
-    for (MenuItem item : items) {
-        menuListModel.addElement(item);
+    public int getSpeedValue() {
+        return speedSlider.getValue();
     }
-}
-    private void placeOrder(ActionEvent e) {
-        String customerID = customerIDsGenerator.generateCustomerID();
-        List<MenuItem> selectedItems = new ArrayList<>(menuList.getSelectedValuesList());
 
-        if (selectedItems.isEmpty()) {
-            displayError("Please select at least one menu item.");
-            return;
-        }  
-        
-        controller.placeOrder(customerID, selectedItems);
-
-        System.out.println("DEBUG: Place Order button clicked");
-
-    }
-    
     @Override
 	public void update() {
 		   	
@@ -109,11 +93,6 @@ public class CoffeeShopGUI extends JFrame implements Observer{
         speedSlider.setMinorTickSpacing(100);
         speedSlider.setPaintTicks(true);
         speedSlider.setPaintLabels(true);
-        speedSlider.addChangeListener(e -> {
-            int newSpeed = speedSlider.getValue();
-            SimulationSettings.setSpeed(newSpeed);
-            System.out.println("Simulation speed set to: " + newSpeed + " ms");
-    });
 
     // Create the control panel for the simulation speed slider
     JPanel controlPanel = new JPanel();
@@ -138,17 +117,6 @@ public class CoffeeShopGUI extends JFrame implements Observer{
     menuList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
     menuList.setCellRenderer(new MenuItemRenderer());
 
-    menuList.addListSelectionListener(new ListSelectionListener() {
-        public void valueChanged(ListSelectionEvent e) {
-            if (!e.getValueIsAdjusting()) {
-                MenuItem selectedItem = menuList.getSelectedValue();
-                if (selectedItem != null) {
-                        displayItemDescription(selectedItem);
-                    }
-                }
-            }
-        });
-
         JScrollPane menuScrollPane = new JScrollPane(menuList);
         menuScrollPane.setBorder(BorderFactory.createTitledBorder("Menu Items"));
 
@@ -163,21 +131,7 @@ public class CoffeeShopGUI extends JFrame implements Observer{
         orderButton.setFocusPainted(false);
         orderButton.setPreferredSize(new Dimension(200, 40));
 
-        orderButton.addActionListener(this::placeOrder);
-
         customerOrderPanel.add(orderButton);
-
-        JPanel descriptionPanel = new JPanel();
-        descriptionPanel.setBackground(Color.WHITE);
-        descriptionPanel.setLayout(new BorderLayout());
-        descriptionPanel.setBorder(BorderFactory.createTitledBorder("Item Description"));
-
-        itemDescriptionLabel = new JLabel("Select an item to see details.");
-        itemDescriptionLabel.setFont(new Font("Arial", Font.ITALIC, 14));
-        itemDescriptionLabel.setForeground(new Color(50, 50, 50));
-        itemDescriptionLabel.setHorizontalAlignment(JLabel.CENTER);
-
-        descriptionPanel.add(itemDescriptionLabel, BorderLayout.CENTER);
 
         orderQueueModel = new DefaultListModel<>();
         orderQueueList = new JList<>(orderQueueModel);
@@ -203,8 +157,6 @@ public class CoffeeShopGUI extends JFrame implements Observer{
         centerPanel.add(menuScrollPane);
         centerPanel.add(Box.createVerticalStrut(15));
         centerPanel.add(customerOrderPanel);
-        centerPanel.add(Box.createVerticalStrut(10));
-        centerPanel.add(descriptionPanel);
         centerPanel.add(Box.createVerticalStrut(10));
 
         getContentPane().add(headerPanel, BorderLayout.NORTH);
@@ -258,10 +210,6 @@ public class CoffeeShopGUI extends JFrame implements Observer{
                 }
             }
         });
-    }
-
-    private void displayItemDescription(MenuItem item) {
-        itemDescriptionLabel.setText("<html><b>" + item.getName() + ":</b> " + item.getDescription() + "</html>");
     }
 
     public void displayError(String errorMessage) {
@@ -344,5 +292,15 @@ public class CoffeeShopGUI extends JFrame implements Observer{
 
     public JLabel getServerLabel2() {
         return serverStatusLabel2;
+    }
+
+    // add listener to order button
+    public void addOrderListener(ActionListener al) {
+        orderButton.addActionListener(al);
+    }
+
+    // add listener to speed slider
+    public void addSpeedListener(ChangeListener cl) {
+        speedSlider.addChangeListener(cl);
     }
 }

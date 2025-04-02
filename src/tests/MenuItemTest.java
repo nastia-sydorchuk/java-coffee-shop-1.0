@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
 
-import main.Category;
-import main.MenuItem;
+import main.enums.Category;
+import main.model.MenuItem;
 import main.exceptions.InvalidMenuItemException;
 
 class MenuItemTest {

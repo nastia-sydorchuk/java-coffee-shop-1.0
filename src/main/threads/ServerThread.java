@@ -1,4 +1,11 @@
-package main;
+package main.threads;
+
+import main.SimulationSettings;
+import main.helpers.Log;
+import main.interfaces.Observer;
+import main.interfaces.Subject;
+import main.model.*;
+import main.views.CoffeeShopGUI;
 
 import java.util.LinkedList;
 import java.util.List;

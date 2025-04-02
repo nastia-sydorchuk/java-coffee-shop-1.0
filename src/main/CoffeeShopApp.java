@@ -1,4 +1,12 @@
 package main;
+import main.controllers.CoffeeShopController;
+import main.helpers.ReportGenerator;
+import main.helpers.Log;
+import main.model.Menu;
+import main.model.MenuItem;
+import main.model.OrderManager;
+import main.views.CoffeeShopGUI;
+
 import javax.swing.*;
 
 public class CoffeeShopApp {
@@ -14,10 +22,14 @@ public class CoffeeShopApp {
         CoffeeShopGUI gui = new CoffeeShopGUI(menuListModel, orderManager);
         gui.setVisible(true);
 
-        CoffeeShopController controller = new CoffeeShopController(menu, orderManager, gui);
-        gui.setController(controller);
+        // Load orders into the queue
+        new Thread(() -> {
+            orderManager.loadOrdersFromFileAndQueue(batch -> {
+                SwingUtilities.invokeLater(() -> gui.addOrdersToQueue(batch.getCustomerID(), batch.getOrders()));
+            });
+        }).start();
 
-        gui.setVisible(true);
+        CoffeeShopController controller = new CoffeeShopController(menu, orderManager, gui);
 
         //generate report on shutdown
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {

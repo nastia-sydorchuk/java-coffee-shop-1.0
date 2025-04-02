@@ -1,11 +1,12 @@
-package main;
+package main.helpers;
+import main.model.MenuItem;
+import main.model.Order;
+
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 public class ReportGenerator {
 

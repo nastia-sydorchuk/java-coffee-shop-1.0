@@ -1,10 +1,12 @@
-package main;
+package main.model;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.DefaultListModel;
+
+import main.enums.Category;
 import main.exceptions.InvalidMenuItemException;
 
 public class Menu {

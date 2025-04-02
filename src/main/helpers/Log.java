@@ -1,4 +1,4 @@
-package main;
+package main.helpers;
 
 import java.io.BufferedWriter;
 import java.io.FileWriter;
@@ -14,7 +14,7 @@ public class Log {
 	}
 	
 	public static Log getInstance() {
-		// Double checked locking to prevent multiple initialisation across multiple threads
+		// Double-checked locking to prevent multiple initialisation across multiple threads
 		if (instance == null)
 			synchronized(Log.class) {
 				if (instance == null)

@@ -4,16 +4,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import main.MenuItem;
-import main.Order;
-import main.OrderManager;
+import main.model.MenuItem;
+import main.model.Order;
+import main.model.OrderManager;
 
 class OrderManagerTest {
 
