@@ -23,9 +23,6 @@ public class CoffeeShopApp {
         gui.setVisible(true);
 
         CoffeeShopController controller = new CoffeeShopController(menu, orderManager, gui);
-        gui.setController(controller);
-
-        gui.setVisible(true);
 
         //generate report on shutdown
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {

@@ -10,6 +10,7 @@ import main.threads.ServerThread;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -26,7 +27,6 @@ public class CoffeeShopGUI extends JFrame implements Observer {
     private JButton orderButton;
     private DefaultListModel<MenuItem> menuListModel;
     private OrderManager orderManager;
-    private CustomerIDsGenerator customerIDsGenerator;
     private DefaultListModel<String> orderQueueModel;
     private JList<String> orderQueueList;
     
@@ -44,7 +44,6 @@ public class CoffeeShopGUI extends JFrame implements Observer {
     public CoffeeShopGUI(DefaultListModel<MenuItem> menuListModel, OrderManager orderManager) {
         this.menuListModel = menuListModel;
         this.orderManager = orderManager;
-        this.customerIDsGenerator = new CustomerIDsGenerator(orderManager.getCustomerIDs());
 
         setTitle("Watt a Brew! Order System");
         setIconImage(new ImageIcon("./data/icons/coffee-shop.png").getImage());
@@ -58,30 +57,16 @@ public class CoffeeShopGUI extends JFrame implements Observer {
         startServerThreads();
     }
 
-    public void setController(CoffeeShopController controller) {
-        this.controller = controller;
+    public JList<MenuItem> getMenuList() {
+        return menuList;
     }
 
     public void setMenuItems(Collection<MenuItem> items) {
-    menuListModel.clear();
-    for (MenuItem item : items) {
-        menuListModel.addElement(item);
-    }
+        menuListModel.clear();
+        for (MenuItem item : items) {
+            menuListModel.addElement(item);
+        }
 }
-    private void placeOrder(ActionEvent e) {
-        String customerID = customerIDsGenerator.generateCustomerID();
-        List<MenuItem> selectedItems = new ArrayList<>(menuList.getSelectedValuesList());
-
-        if (selectedItems.isEmpty()) {
-            displayError("Please select at least one menu item.");
-            return;
-        }  
-        
-        controller.placeOrder(customerID, selectedItems);
-
-        System.out.println("DEBUG: Place Order button clicked");
-
-    }
     
     @Override
 	public void update() {
@@ -170,8 +155,6 @@ public class CoffeeShopGUI extends JFrame implements Observer {
         orderButton.setBorder(BorderFactory.createLineBorder(new Color(7, 23, 55), 2));
         orderButton.setFocusPainted(false);
         orderButton.setPreferredSize(new Dimension(200, 40));
-
-        orderButton.addActionListener(this::placeOrder);
 
         customerOrderPanel.add(orderButton);
 
@@ -352,5 +335,11 @@ public class CoffeeShopGUI extends JFrame implements Observer {
 
     public JLabel getServerLabel2() {
         return serverStatusLabel2;
+    }
+
+
+    // add listener to order button
+    public void addOrderListener(ActionListener al) {
+        orderButton.addActionListener(al);
     }
 }
