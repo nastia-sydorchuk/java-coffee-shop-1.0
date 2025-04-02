@@ -38,12 +38,8 @@ public class CoffeeShopController {
             String customerID = customerIDsGenerator.generateCustomerID();
             JList<MenuItem> menuList = gui.getMenuList();
             List<MenuItem> selectedItems = new ArrayList<>(menuList.getSelectedValuesList());
-//            if (selectedItems.isEmpty()) {
-//                displayError("Please select at least one menu item.");
-//                return;
-//            }
             orderManager.placeOrder(customerID, selectedItems, false);
-            gui.updateOrderQueue(customerID, selectedItems);
+            gui.updateOrderQueue(customerID, selectedItems); // to be removed
         }
     }
 
