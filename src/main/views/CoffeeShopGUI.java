@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.swing.*;
+import javax.swing.event.ChangeListener;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
@@ -61,6 +62,10 @@ public class CoffeeShopGUI extends JFrame implements Observer {
         return menuList;
     }
 
+    public int getSpeedValue() {
+        return speedSlider.getValue();
+    }
+
     @Override
 	public void update() {
 		   	
@@ -95,11 +100,6 @@ public class CoffeeShopGUI extends JFrame implements Observer {
         speedSlider.setMinorTickSpacing(100);
         speedSlider.setPaintTicks(true);
         speedSlider.setPaintLabels(true);
-        speedSlider.addChangeListener(e -> {
-            int newSpeed = speedSlider.getValue();
-            SimulationSettings.setSpeed(newSpeed);
-            System.out.println("Simulation speed set to: " + newSpeed + " ms");
-    });
 
     // Create the control panel for the simulation speed slider
     JPanel controlPanel = new JPanel();
@@ -330,9 +330,13 @@ public class CoffeeShopGUI extends JFrame implements Observer {
         return serverStatusLabel2;
     }
 
-
     // add listener to order button
     public void addOrderListener(ActionListener al) {
         orderButton.addActionListener(al);
+    }
+
+    // add listener to speed slider
+    public void addSpeedListener(ChangeListener cl) {
+        speedSlider.addChangeListener(cl);
     }
 }
