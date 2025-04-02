@@ -1,7 +1,6 @@
-package main;
+package main.model;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
-import java.util.Arrays;
 
 import main.exceptions.InvalidCustomerException;
 import main.exceptions.InvalidMenuItemException;

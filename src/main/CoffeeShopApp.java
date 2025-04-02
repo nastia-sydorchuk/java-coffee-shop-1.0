@@ -1,4 +1,12 @@
 package main;
+import main.controllers.CoffeeShopController;
+import main.helpers.ReportGenerator;
+import main.helpers.Log;
+import main.model.Menu;
+import main.model.MenuItem;
+import main.model.OrderManager;
+import main.views.CoffeeShopGUI;
+
 import javax.swing.*;
 
 public class CoffeeShopApp {

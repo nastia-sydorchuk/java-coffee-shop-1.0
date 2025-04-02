@@ -1,4 +1,4 @@
-package main;
+package main.model;
 
 import java.io.*;
 import java.time.LocalDateTime;
@@ -7,8 +7,10 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.function.Consumer;
 
+import main.enums.Category;
 import main.exceptions.InvalidCustomerException;
 import main.exceptions.InvalidOrderException;
+import main.helpers.Discount;
 
 public class OrderManager {
     private final Map<String, Order> orders; // Stores OrderID and Order

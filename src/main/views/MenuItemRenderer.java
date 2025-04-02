@@ -1,8 +1,10 @@
-package main;
+package main.views;
+import main.model.MenuItem;
+
 import java.awt.*;
 import javax.swing.*;
 
-public class MenuItemRenderer extends JPanel implements ListCellRenderer<MenuItem> {
+public class MenuItemRenderer extends JPanel implements ListCellRenderer<main.model.MenuItem> {
 
     private JLabel iconLabel;
     private JLabel nameLabel;
@@ -31,7 +33,7 @@ public class MenuItemRenderer extends JPanel implements ListCellRenderer<MenuIte
     }
 
     @Override
-    public Component getListCellRendererComponent(JList<? extends MenuItem> list, MenuItem value, int index, boolean isSelected, boolean cellHasFocus) {
+    public Component getListCellRendererComponent(JList<? extends main.model.MenuItem> list, MenuItem value, int index, boolean isSelected, boolean cellHasFocus) {
         nameLabel.setText(value.getName());
         priceLabel.setText("£" + String.format("%.2f", value.getPrice()));
 

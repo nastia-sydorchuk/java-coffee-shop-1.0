@@ -1,4 +1,9 @@
-package main;
+package main.controllers;
+
+import main.model.Menu;
+import main.model.OrderManager;
+import main.model.MenuItem;
+import main.views.CoffeeShopGUI;
 
 import javax.swing.*;
 import java.util.List;

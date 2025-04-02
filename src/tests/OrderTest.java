@@ -3,15 +3,14 @@ package tests;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDateTime;
-import java.util.Locale.Category;
 
 import javax.swing.DefaultListModel;
 
 import org.junit.jupiter.api.Test;
 
-import main.Menu;
-import main.MenuItem;
-import main.Order;
+import main.model.Menu;
+import main.model.MenuItem;
+import main.model.Order;
 import main.exceptions.InvalidCustomerException;
 import main.exceptions.InvalidOrderException;
 

@@ -5,15 +5,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.swing.DefaultListModel;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import main.Category;
-import main.Discount;
-import main.Menu;
-import main.MenuItem;
+import main.enums.Category;
+import main.helpers.Discount;
 
 class DiscountTest {
 	

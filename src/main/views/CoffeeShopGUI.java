@@ -1,4 +1,12 @@
-package main;
+package main.views;
+
+import main.SimulationSettings;
+import main.controllers.CoffeeShopController;
+import main.helpers.CustomerIDsGenerator;
+import main.model.*;
+import main.interfaces.Observer;
+import main.model.MenuItem;
+import main.threads.ServerThread;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -11,7 +19,7 @@ import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
-public class CoffeeShopGUI extends JFrame implements Observer{
+public class CoffeeShopGUI extends JFrame implements Observer {
     private CoffeeShopController controller;
 
     private JList<MenuItem> menuList;

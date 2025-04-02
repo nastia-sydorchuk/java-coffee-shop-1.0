@@ -1,5 +1,6 @@
-package main;
+package main.model;
 
+import main.enums.Category;
 import main.exceptions.InvalidMenuItemException;
 
 public final class MenuItem {

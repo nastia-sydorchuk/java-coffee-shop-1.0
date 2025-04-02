@@ -8,8 +8,8 @@ import java.util.TreeSet;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import main.CustomerIDsGenerator;
-import main.Order;
+import main.helpers.CustomerIDsGenerator;
+import main.model.Order;
 import main.exceptions.InvalidCustomerException;
 
 class CustomerIDsGeneratorTest {
