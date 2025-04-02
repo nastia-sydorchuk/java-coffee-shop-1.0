@@ -1,7 +1,7 @@
 package main;
 
 public class SimulationSettings {
-    private static int speed = 1000; 
+    private static int speed = 10;
 
     public static int getSpeed() {
         return speed;

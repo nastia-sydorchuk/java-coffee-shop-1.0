@@ -104,7 +104,7 @@ public class CoffeeShopGUI extends JFrame implements Observer{
         headerPanel.add(titleLabel);
 
          // Add the slider for speed control
-        speedSlider = new JSlider(JSlider.HORIZONTAL, 100, 2000, SimulationSettings.getSpeed());
+        speedSlider = new JSlider(JSlider.HORIZONTAL, 5, 200, SimulationSettings.getSpeed());
         speedSlider.setMajorTickSpacing(500);
         speedSlider.setMinorTickSpacing(100);
         speedSlider.setPaintTicks(true);
