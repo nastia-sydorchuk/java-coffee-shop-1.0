@@ -61,13 +61,6 @@ public class CoffeeShopGUI extends JFrame implements Observer {
         return menuList;
     }
 
-    public void setMenuItems(Collection<MenuItem> items) {
-        menuListModel.clear();
-        for (MenuItem item : items) {
-            menuListModel.addElement(item);
-        }
-}
-    
     @Override
 	public void update() {
 		   	

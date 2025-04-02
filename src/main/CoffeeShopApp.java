@@ -22,6 +22,13 @@ public class CoffeeShopApp {
         CoffeeShopGUI gui = new CoffeeShopGUI(menuListModel, orderManager);
         gui.setVisible(true);
 
+        // Load orders into the queue
+        new Thread(() -> {
+            orderManager.loadOrdersFromFileAndQueue(batch -> {
+                SwingUtilities.invokeLater(() -> gui.addOrdersToQueue(batch.getCustomerID(), batch.getOrders()));
+            });
+        }).start();
+
         CoffeeShopController controller = new CoffeeShopController(menu, orderManager, gui);
 
         //generate report on shutdown

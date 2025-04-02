@@ -27,16 +27,6 @@ public class CoffeeShopController {
 
         // specify the listener for the view
         gui.addOrderListener(new OrderListener());
-
-        // Intialise GUI with menu items
-        gui.setMenuItems(menu.getMenuMap().values());
-
-        // Load orders into the queue
-        new Thread(() -> {
-            orderManager.loadOrdersFromFileAndQueue(batch -> {
-                SwingUtilities.invokeLater(() -> gui.addOrdersToQueue(batch.getCustomerID(), batch.getOrders()));
-            });
-        }).start();
     }
 
     public class OrderListener implements ActionListener {
