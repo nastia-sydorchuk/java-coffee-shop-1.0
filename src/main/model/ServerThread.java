@@ -13,16 +13,14 @@ import java.util.concurrent.TimeUnit;
 
 public class ServerThread extends Thread implements Subject {
     private int serverId;
-    private OrderManager orderManager;
     private Log eventLog;
     private String status;
     private List<Observer> registeredObservers = new LinkedList<Observer>();
 
     private SharedOrderQueue so;
 
-    public ServerThread(int id, OrderManager manager, SharedOrderQueue so) {
+    public ServerThread(int id, SharedOrderQueue so) {
         this.serverId = id;
-        this.orderManager = manager;
         this.eventLog = Log.getInstance();
         this.so = so;
     }
