@@ -1,6 +1,6 @@
 package main.controllers;
 
-import main.SimulationSettings;
+import main.model.SimulationSettings;
 import main.helpers.CustomerIDsGenerator;
 import main.model.Menu;
 import main.model.OrderManager;

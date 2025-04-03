@@ -1,10 +1,8 @@
-package main.threads;
+package main.model;
 
-import main.SimulationSettings;
 import main.helpers.Log;
 import main.interfaces.Observer;
 import main.interfaces.Subject;
-import main.model.*;
 import main.views.CoffeeShopGUI;
 
 import java.util.LinkedList;
@@ -25,8 +23,7 @@ public class ServerThread extends Thread implements Subject {
         this.orderManager = manager;
         this.gui = gui;
         this.eventLog = Log.getInstance();
-        this.registeredObservers.add(gui);
-        
+        this.registeredObservers.add(gui); // to be set in gui
     }
 
     @Override

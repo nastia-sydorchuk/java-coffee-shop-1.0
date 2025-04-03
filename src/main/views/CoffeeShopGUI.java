@@ -1,11 +1,11 @@
 package main.views;
 
-import main.SimulationSettings;
+import main.model.SimulationSettings;
 import main.controllers.CoffeeShopController;
 import main.model.*;
 import main.interfaces.Observer;
 import main.model.MenuItem;
-import main.threads.ServerThread;
+import main.model.ServerThread;
 
 import java.awt.*;
 import java.awt.event.ActionListener;
