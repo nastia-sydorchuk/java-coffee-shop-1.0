@@ -5,6 +5,7 @@ import main.helpers.Log;
 import main.model.Menu;
 import main.model.MenuItem;
 import main.model.OrderManager;
+import main.model.ServerThread;
 import main.views.CoffeeShopGUI;
 
 import javax.swing.*;
@@ -19,8 +20,14 @@ public class CoffeeShopApp {
 
         OrderManager orderManager = new OrderManager();
 
-        CoffeeShopGUI gui = new CoffeeShopGUI(menuListModel, orderManager);
+        ServerThread serverThread1 = new ServerThread(1, orderManager);
+        ServerThread serverThread2 = new ServerThread(2, orderManager);
+
+        CoffeeShopGUI gui = new CoffeeShopGUI(menuListModel, orderManager, serverThread1, serverThread2);
         gui.setVisible(true);
+
+        serverThread1.start();
+        serverThread2.start();
 
         // Load orders into the queue
         new Thread(() -> {

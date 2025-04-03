@@ -35,9 +35,11 @@ public class CoffeeShopGUI extends JFrame implements Observer {
 
     private JSlider speedSlider;
 
-    public CoffeeShopGUI(DefaultListModel<MenuItem> menuListModel, OrderManager orderManager) {
+    public CoffeeShopGUI(DefaultListModel<MenuItem> menuListModel, OrderManager orderManager, ServerThread serverThread1, ServerThread serverThread2) {
         this.menuListModel = menuListModel;
         this.orderManager = orderManager;
+        this.serverThread1 = serverThread1;
+        this.serverThread2 = serverThread2;
 
         setTitle("Watt a Brew! Order System");
         setIconImage(new ImageIcon("./data/icons/coffee-shop.png").getImage());
@@ -47,8 +49,9 @@ public class CoffeeShopGUI extends JFrame implements Observer {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         initComponents();
 
-        // Start server threads when GUI is launched
-        startServerThreads();
+        // register observers
+        this.serverThread1.registerObserver(this);
+        this.serverThread2.registerObserver(this);
     }
 
     public JList<MenuItem> getMenuList() {
@@ -184,16 +187,6 @@ public class CoffeeShopGUI extends JFrame implements Observer {
         return panel;
     }
 
-    // Starts two server threads to process orders
-    private void startServerThreads() {
-
-    	serverThread1 = new ServerThread(1, orderManager, this);
-    	serverThread2 = new ServerThread(2, orderManager, this);
-        
-        serverThread1.start();
-        serverThread2.start();
-    }
-
     public void updateOrderQueue(String customerID, List<MenuItem> orderedItems) {
         for (MenuItem item : orderedItems) {
             String orderText = customerID + " - " + item.getName() + " (£" + String.format("%.2f", item.getPrice()) + ")";
@@ -284,14 +277,6 @@ public class CoffeeShopGUI extends JFrame implements Observer {
             this.serverId = serverId;
             this.completed = completed;
         }
-    }
-
-    public JLabel getServerLabel1() {
-        return serverStatusLabel1;
-    }
-
-    public JLabel getServerLabel2() {
-        return serverStatusLabel2;
     }
 
     // add listener to order button

@@ -13,17 +13,14 @@ import java.util.concurrent.TimeUnit;
 public class ServerThread extends Thread implements Subject {
     private int serverId;
     private OrderManager orderManager;
-    private CoffeeShopGUI gui;
     private Log eventLog;
     private String status;
     private List<Observer> registeredObservers = new LinkedList<Observer>();
 
-    public ServerThread(int id, OrderManager manager, CoffeeShopGUI gui) {
+    public ServerThread(int id, OrderManager manager) {
         this.serverId = id;
         this.orderManager = manager;
-        this.gui = gui;
         this.eventLog = Log.getInstance();
-        this.registeredObservers.add(gui); // to be set in gui
     }
 
     @Override
@@ -46,19 +43,19 @@ public class ServerThread extends Thread implements Subject {
                             String.format("%.2f", order.getItem().getPrice()) + ")";
 
                     // Highlight the item in the GUI queue
-                    gui.highlightQueueItem(queueText, serverId);
+//                    gui.highlightQueueItem(queueText, serverId);
 
                     logAndUpdate("Processing item: " + itemName);
                     int speed = SimulationSettings.getSpeed();
                     TimeUnit.SECONDS.sleep(speed);
                     System.out.println(speed);
 
-                    gui.markItemCompleted(queueText);
+//                    gui.markItemCompleted(queueText);
                 }
 
                 logAndUpdate("Completed order for: " + customerID);
 
-                gui.removeProcessedOrder(customerID);
+//                gui.removeProcessedOrder(customerID);
 
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
