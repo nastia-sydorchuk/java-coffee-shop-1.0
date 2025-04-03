@@ -1,5 +1,6 @@
 package main.model;
 
+import main.SharedOrderQueue;
 import main.helpers.Log;
 import main.interfaces.Observer;
 import main.interfaces.Subject;
@@ -17,10 +18,13 @@ public class ServerThread extends Thread implements Subject {
     private String status;
     private List<Observer> registeredObservers = new LinkedList<Observer>();
 
-    public ServerThread(int id, OrderManager manager) {
+    private SharedOrderQueue so;
+
+    public ServerThread(int id, OrderManager manager, SharedOrderQueue so) {
         this.serverId = id;
         this.orderManager = manager;
         this.eventLog = Log.getInstance();
+        this.so = so;
     }
 
     @Override
@@ -28,10 +32,10 @@ public class ServerThread extends Thread implements Subject {
     	
     	logAndUpdate("ServerThread running with id " + serverId);
     	
-        while (true) {
+        while (!this.so.getDone()) {
             try {
                 // Retrieve next full customer order batch
-                OrderBatch orderBatch = orderManager.getNextOrderBatch();
+                OrderBatch orderBatch = this.so.takeOrder();
                 String customerID = orderBatch.getCustomerID();
 
                 logAndUpdate("Processing customer: " + customerID);

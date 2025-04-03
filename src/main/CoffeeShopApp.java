@@ -20,8 +20,10 @@ public class CoffeeShopApp {
 
         OrderManager orderManager = new OrderManager();
 
-        ServerThread serverThread1 = new ServerThread(1, orderManager);
-        ServerThread serverThread2 = new ServerThread(2, orderManager);
+        SharedOrderQueue so = new SharedOrderQueue(10);
+
+        ServerThread serverThread1 = new ServerThread(1, orderManager, so);
+        ServerThread serverThread2 = new ServerThread(2, orderManager, so);
 
         CoffeeShopGUI gui = new CoffeeShopGUI(menuListModel, orderManager, serverThread1, serverThread2);
         gui.setVisible(true);
