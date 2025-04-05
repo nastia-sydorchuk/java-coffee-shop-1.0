@@ -41,7 +41,7 @@ public class SharedOrderQueue {
             }
         }
 
-        OrderBatch order = orderList.remove(0);
+        OrderBatch order = orderList.removeFirst();
         notifyAll();  // Notify producer (in case it's waiting)
         return order;
     }
