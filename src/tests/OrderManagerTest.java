@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import main.SharedOrderQueue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +22,7 @@ class OrderManagerTest {
 	
 	@BeforeEach
 	public void setUp() {
-		orderManager = new OrderManager();
+		orderManager = new OrderManager(new SharedOrderQueue(10));
 		
 	}
 	

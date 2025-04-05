@@ -3,10 +3,9 @@ package main.model;
 import java.io.*;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.LinkedBlockingQueue;
 import java.util.function.Consumer;
 
+import main.SharedOrderQueue;
 import main.enums.Category;
 import main.exceptions.InvalidCustomerException;
 import main.exceptions.InvalidOrderException;
@@ -16,17 +15,15 @@ public class OrderManager {
     private final Map<String, Order> orders; // Stores OrderID and Order
     private final Set<String> customerIDs; // Stores sorted unique existing IDs
     private final Map<String, List<MenuItem>> customerOrders; // Stores CustomerID and list of ordered items
+    private SharedOrderQueue so; // shared object
 
     private final String filename = "./data/orders.csv";
 
-    // Updated: Thread-safe queue for processing entire customer orders
-    private final BlockingQueue<OrderBatch> orderQueue;
-
-    public OrderManager() {
+    public OrderManager(SharedOrderQueue so) {
         this.orders = new HashMap<>();
         this.customerOrders = new HashMap<>();
         this.customerIDs = new TreeSet<>();
-        this.orderQueue = new LinkedBlockingQueue<>(); // Stores full customer orders
+        this.so = so;
     }
 
     public Map<String, Order> getOrdersMap() {
@@ -94,23 +91,11 @@ public class OrderManager {
             }
 
             // 🔹 Now all items for a single customer are added as a **single batch**
-            orderQueue.put(new OrderBatch(customerId, orderList));
-
+            this.so.addOrder(new OrderBatch(customerId, orderList));
         } catch (InvalidOrderException | InvalidCustomerException | InterruptedException e) {
             System.err.println("Order not placed: " + e.getMessage());
             Thread.currentThread().interrupt();
         }
-    }
-
-    /**
-     * 🔹 New: Servers retrieve a full **OrderBatch** (one per customer).
-     */
-    public OrderBatch getNextOrderBatch() throws InterruptedException {
-        return orderQueue.take(); // Blocks if the queue is empty
-    }
-
-    public int getQueueSize() {
-        return orderQueue.size();
     }
 
     public Map<Category, Integer> getCategoryCountForCustomer(String customerId) {
@@ -152,8 +137,13 @@ public class OrderManager {
                     System.err.println("Failed to parse order: " + e.getMessage());
                 }
             }
-        } catch (FileNotFoundException e) {
-            System.out.println("File not found: " + filename);
+            for (Map.Entry<String, List<Order>> entry : batchMap.entrySet()) {
+                OrderBatch batch = new OrderBatch(entry.getKey(), entry.getValue());
+                this.so.addOrder(batch);
+//                this.guiUpdater.accept(batch); // callback to GUI
+            }
+        } catch (Exception e) {
+            System.out.println("File not found: " + filename); //
         }
 
         return batchMap;
@@ -182,7 +172,7 @@ public class OrderManager {
 
             for (Map.Entry<String, List<Order>> entry : batchMap.entrySet()) {
                 OrderBatch batch = new OrderBatch(entry.getKey(), entry.getValue());
-                orderQueue.put(batch);
+                this.so.addOrder(batch);
                 guiUpdater.accept(batch); // callback to GUI
             }
 
@@ -223,9 +213,5 @@ public class OrderManager {
             totalIncome += Discount.applyDiscount(categoryCount, totalAmount);
         }
         return totalIncome;
-    }
-
-    public BlockingQueue<OrderBatch> getNextOrderQueue() {
-        return orderQueue;
     }
 }
