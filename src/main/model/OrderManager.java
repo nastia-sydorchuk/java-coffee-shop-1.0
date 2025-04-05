@@ -15,7 +15,6 @@ public class OrderManager {
     private final Map<String, Order> orders; // Stores OrderID and Order
     private final Set<String> customerIDs; // Stores sorted unique existing IDs
     private final Map<String, List<MenuItem>> customerOrders; // Stores CustomerID and list of ordered items
-    private SharedOrderQueue so; // shared object
 
     private final String filename = "./data/orders.csv";
 
@@ -23,7 +22,6 @@ public class OrderManager {
         this.orders = new HashMap<>();
         this.customerOrders = new HashMap<>();
         this.customerIDs = new TreeSet<>();
-        this.so = so;
     }
 
     public Map<String, Order> getOrdersMap() {
@@ -75,10 +73,10 @@ public class OrderManager {
     /**
      * 🔹 **Updated: Places full customer orders into the queue instead of individual items**
      */
-    public void placeOrder(String customerId, List<MenuItem> selectedItems, boolean sequentialIdFlag) {
-        try {
-            List<Order> orderList = new ArrayList<>();
+    public OrderBatch placeOrder(String customerId, List<MenuItem> selectedItems, boolean sequentialIdFlag) {
+        List<Order> orderList = new ArrayList<>();
 
+        try {
             for (MenuItem item : selectedItems) {
                 String orderID = generateOrderID(sequentialIdFlag);
                 LocalDateTime timestamp = LocalDateTime.now();
@@ -89,13 +87,11 @@ public class OrderManager {
                 saveOrderToFile(order);
                 orderList.add(order);
             }
-
-            // 🔹 Now all items for a single customer are added as a **single batch**
-            this.so.addOrder(new OrderBatch(customerId, orderList));
-        } catch (InvalidOrderException | InvalidCustomerException | InterruptedException e) {
+        } catch (InvalidOrderException | InvalidCustomerException e) {
             System.err.println("Order not placed: " + e.getMessage());
             Thread.currentThread().interrupt();
         }
+        return new OrderBatch(customerId, orderList);
     }
 
     public Map<Category, Integer> getCategoryCountForCustomer(String customerId) {
@@ -137,11 +133,10 @@ public class OrderManager {
                     System.err.println("Failed to parse order: " + e.getMessage());
                 }
             }
-            for (Map.Entry<String, List<Order>> entry : batchMap.entrySet()) {
-                OrderBatch batch = new OrderBatch(entry.getKey(), entry.getValue());
-                this.so.addOrder(batch);
-//                this.guiUpdater.accept(batch); // callback to GUI
-            }
+//            for (Map.Entry<String, List<Order>> entry: batchMap.entrySet()) {
+//                OrderBatch batch = new OrderBatch(entry.getKey(), entry.getValue());
+//                this.so.addOrder(batch);
+//            }
         } catch (Exception e) {
             System.out.println("File not found: " + filename); //
         }
@@ -172,7 +167,7 @@ public class OrderManager {
 
             for (Map.Entry<String, List<Order>> entry : batchMap.entrySet()) {
                 OrderBatch batch = new OrderBatch(entry.getKey(), entry.getValue());
-                this.so.addOrder(batch);
+//                this.so.addOrder(batch);
                 guiUpdater.accept(batch); // callback to GUI
             }
 
