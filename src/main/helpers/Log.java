@@ -23,7 +23,7 @@ public class Log {
 		return instance;
 	}
 	
-	public void addEventToLog(String event) {
+	public synchronized void addEventToLog(String event) {
 		eventLog.append("\n" + event);
 	}
 	
