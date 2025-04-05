@@ -9,6 +9,8 @@ import main.model.ServerThread;
 import main.views.CoffeeShopGUI;
 
 import javax.swing.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class CoffeeShopApp {
     public static void main(String[] args) {
@@ -18,27 +20,26 @@ public class CoffeeShopApp {
 
         Log eventLog = Log.getInstance();
 
-        OrderManager orderManager = new OrderManager();
-
         SharedOrderQueue so = new SharedOrderQueue(10);
+        List<List<MenuItem>> guiBuffer = new ArrayList<>();
+        Object bufferLock = new Object(); // could be used later
+
+        OrderManager orderManager = new OrderManager(so);
+        orderManager.loadOrdersAndReturnBatches(); // orderManager.loadOrdersFromFileAndQueue, gui.addOrdersToQueue(batch.getCustomerID(), batch.getOrders())
 
         ServerThread serverThread1 = new ServerThread(1, so);
         ServerThread serverThread2 = new ServerThread(2, so);
+
+        OrderThread orderThread = new OrderThread(guiBuffer, orderManager);
 
         CoffeeShopGUI gui = new CoffeeShopGUI(menuListModel, orderManager, serverThread1, serverThread2);
         gui.setVisible(true);
 
         serverThread1.start();
         serverThread2.start();
+        orderThread.start();
 
-        // Load orders into the queue
-        new Thread(() -> {
-            orderManager.loadOrdersFromFileAndQueue(batch -> {
-                SwingUtilities.invokeLater(() -> gui.addOrdersToQueue(batch.getCustomerID(), batch.getOrders()));
-            });
-        }).start();
-
-        CoffeeShopController controller = new CoffeeShopController(menu, orderManager, gui);
+        CoffeeShopController controller = new CoffeeShopController(menu, orderManager, gui, guiBuffer);
 
         //generate report on shutdown
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
