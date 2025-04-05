@@ -11,6 +11,7 @@ import main.views.CoffeeShopGUI;
 import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class CoffeeShopApp {
     public static void main(String[] args) {
@@ -21,7 +22,7 @@ public class CoffeeShopApp {
         Log eventLog = Log.getInstance();
 
         SharedOrderQueue so = new SharedOrderQueue(10);
-        List<List<MenuItem>> guiBuffer = new ArrayList<>();
+        List<CustomerSelectedItems> guiBuffer = new ArrayList<>();
         Object bufferLock = new Object(); // could be used later
 
         OrderManager orderManager = new OrderManager(so);

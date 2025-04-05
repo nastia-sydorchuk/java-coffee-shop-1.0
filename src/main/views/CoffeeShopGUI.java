@@ -16,8 +16,6 @@ import javax.swing.*;
 import javax.swing.event.ChangeListener;
 
 public class CoffeeShopGUI extends JFrame implements Observer {
-    private CoffeeShopController controller;
-
     private JList<MenuItem> menuList;
     private JButton orderButton;
     private DefaultListModel<MenuItem> menuListModel;

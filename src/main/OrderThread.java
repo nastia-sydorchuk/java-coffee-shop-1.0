@@ -5,13 +5,14 @@ import main.model.MenuItem;
 import main.model.OrderManager;
 
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 public class OrderThread extends Thread {
-    private final List<List<MenuItem>> guiBuffer;
+    private final List<CustomerSelectedItems> guiBuffer;
     private final OrderManager orderManager;
 
-    public OrderThread(List<List<MenuItem>> guiBuffer, OrderManager orderManager) {
+    public OrderThread(List<CustomerSelectedItems> guiBuffer, OrderManager orderManager) {
         this.guiBuffer = guiBuffer;
         this.orderManager = orderManager;
     }
@@ -20,15 +21,15 @@ public class OrderThread extends Thread {
     public void run() {
         try {
             while (true) {
-                List<MenuItem> selectedItems = null;
+                CustomerSelectedItems customerSelectedItems = null;
                 synchronized (guiBuffer) {
                     if (!guiBuffer.isEmpty()) {
-                        selectedItems = guiBuffer.removeFirst();
+                        customerSelectedItems = guiBuffer.remove(0);
                     }
                 }
-                if (selectedItems != null) {
-                    orderManager.placeOrder("1",selectedItems, false);  // Manager handles saving + queuing
-                    TimeUnit.SECONDS.sleep(2);  // Simulate gradual selectedItems arrival
+                if (customerSelectedItems != null) {
+                    orderManager.placeOrder(customerSelectedItems.getCustomerID(), customerSelectedItems.getItems(), false);  // Manager handles saving + queuing
+                    TimeUnit.SECONDS.sleep(2);  // simulating gradual selectedItems arrival
                 } else {
                     Thread.sleep(1); // avoid busy waiting
                 }

@@ -1,5 +1,6 @@
 package main.controllers;
 
+import main.CustomerSelectedItems;
 import main.model.*;
 import main.helpers.CustomerIDsGenerator;
 import main.views.CoffeeShopGUI;
@@ -10,18 +11,20 @@ import javax.swing.event.ChangeListener;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class CoffeeShopController {
     private final Menu menu;
     private final OrderManager orderManager;
     private final CoffeeShopGUI gui;
 
-    private final List<List<MenuItem>> guiBuffer;
+    private final List<CustomerSelectedItems> guiBuffer;
 
     private CustomerIDsGenerator customerIDsGenerator;
 
-    public CoffeeShopController(Menu menu, OrderManager orderManager, CoffeeShopGUI gui, List<List<MenuItem>> guiBuffer) {
+    public CoffeeShopController(Menu menu, OrderManager orderManager, CoffeeShopGUI gui, List<CustomerSelectedItems> guiBuffer) {
         this.menu = menu;
         this.orderManager = orderManager;
         this.gui = gui;
@@ -36,15 +39,13 @@ public class CoffeeShopController {
     public class OrderListener implements ActionListener {
         public void actionPerformed(ActionEvent e) {
             String customerID = customerIDsGenerator.generateCustomerID();
-            JList<MenuItem> menuList = gui.getMenuList();
-            List<MenuItem> selectedItems = new ArrayList<>(menuList.getSelectedValuesList());
-//            OrderBatch orderBatch = new OrderBatch(customerID, selectedItems);
+            List<MenuItem> selectedItems = gui.getMenuList().getSelectedValuesList();
+            CustomerSelectedItems order = new CustomerSelectedItems(customerID, selectedItems);
             synchronized (guiBuffer) {
-                guiBuffer.add(selectedItems);
+                guiBuffer.add(order);
                 System.out.println("[GUI] New order created: ");
             }
 //            orderManager.placeOrder(customerID, selectedItems, false);
-
 //            gui.updateOrderQueue(customerID, selectedItems); // to be removed
         }
     }
