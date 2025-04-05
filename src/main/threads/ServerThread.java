@@ -84,6 +84,12 @@ public class ServerThread extends Thread implements Subject {
 		registeredObservers.remove(observer);
 		
 	}
+    
+    public List<Observer> getObserver() {
+		
+		return registeredObservers;
+		
+	}
 
 	@Override
 	public void notifyObservers() {
