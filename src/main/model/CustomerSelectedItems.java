@@ -1,6 +1,4 @@
-package main;
-
-import main.model.MenuItem;
+package main.model;
 
 import java.util.List;
 

@@ -1,5 +1,7 @@
 package main.views;
 
+import main.OrderThread;
+import main.SharedOrderQueue;
 import main.model.SimulationSettings;
 import main.controllers.CoffeeShopController;
 import main.model.*;
@@ -26,6 +28,7 @@ public class CoffeeShopGUI extends JFrame implements Observer {
     private JLabel serverStatusLabel1, serverStatusLabel2;
 
     private ServerThread serverThread1, serverThread2;
+    private SharedOrderQueue so;
 
     private final Map<String, HighlightState> highlightedItems = new ConcurrentHashMap<>();
     private final Color SERVER1_COLOR = new Color(255, 255, 153); // pale yellow
@@ -33,11 +36,12 @@ public class CoffeeShopGUI extends JFrame implements Observer {
 
     private JSlider speedSlider;
 
-    public CoffeeShopGUI(DefaultListModel<MenuItem> menuListModel, OrderManager orderManager, ServerThread serverThread1, ServerThread serverThread2) {
+    public CoffeeShopGUI(DefaultListModel<MenuItem> menuListModel, OrderManager orderManager, ServerThread serverThread1, ServerThread serverThread2, SharedOrderQueue so) {
         this.menuListModel = menuListModel;
         this.orderManager = orderManager;
         this.serverThread1 = serverThread1;
         this.serverThread2 = serverThread2;
+        this.so = so;
 
         setTitle("Watt a Brew! Order System");
         setIconImage(new ImageIcon("./data/icons/coffee-shop.png").getImage());
@@ -50,6 +54,7 @@ public class CoffeeShopGUI extends JFrame implements Observer {
         // register observers
         this.serverThread1.registerObserver(this);
         this.serverThread2.registerObserver(this);
+        this.so.registerObserver(this);
     }
 
     public JList<MenuItem> getMenuList() {
@@ -68,6 +73,13 @@ public class CoffeeShopGUI extends JFrame implements Observer {
     		serverStatusLabel1.setText(serverThread1.getStatus());
     		serverStatusLabel2.setText(serverThread2.getStatus());
     	}
+
+        orderQueueModel.clear();
+        for (OrderBatch order : this.so.getOrderList()) {
+            String orderText = order.getOrderDetails();
+//            String orderText = order.getCustomerID() + " - " + item.getName() + " (£" + String.format("%.2f", item.getPrice()) + ")";
+            orderQueueModel.addElement(orderText);
+        }
 	}
 
     private void initComponents() {
