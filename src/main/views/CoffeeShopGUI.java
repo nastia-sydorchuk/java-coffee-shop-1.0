@@ -82,10 +82,6 @@ public class CoffeeShopGUI extends JFrame implements Observer {
                 orderQueueModel.addElement(orderText);
             }
     	}
-
-//        synchronized (this.orderThread.getOrderList()) {
-
-//        }
 	}
 
     private void initComponents() {

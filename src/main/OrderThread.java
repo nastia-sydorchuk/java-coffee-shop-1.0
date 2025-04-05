@@ -8,6 +8,7 @@ import main.model.OrderManager;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 public class OrderThread extends Thread {
     private final List<CustomerSelectedItems> guiBuffer;
@@ -33,6 +34,7 @@ public class OrderThread extends Thread {
                     OrderBatch batch = new OrderBatch(entry.getKey(), entry.getValue());
                     this.so.addOrder(batch);
                     this.orderModel.addOrder(batch);
+                    TimeUnit.SECONDS.sleep(2);  // simulating gradual selectedItems arrival
                 }
                 synchronized (guiBuffer) {
                     if (!guiBuffer.isEmpty()) {
@@ -42,9 +44,7 @@ public class OrderThread extends Thread {
                 if (customerSelectedItems != null) {
                     OrderBatch orderBatch = orderManager.placeOrder(customerSelectedItems.getCustomerID(), customerSelectedItems.getItems(), false);  // Manager handles saving + queuing
                     this.so.addOrder(orderBatch);
-//                    TimeUnit.SECONDS.sleep(2);  // simulating gradual selectedItems arrival
                     this.orderModel.addOrder(orderBatch);
-//                    notifyObservers();
                 } else {
                     Thread.sleep(1); // avoid busy waiting
                 }

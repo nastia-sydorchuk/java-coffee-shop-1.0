@@ -25,9 +25,12 @@ public class OrderBatch {
     public String getOrderDetails() {
         StringBuilder sb = new StringBuilder();
         sb.append("Customer ").append(customerID).append(": ");
+        double total = 0;
         for (Order order : orders) {
             sb.append(order.getItem().getName()).append(", ");
+            total += order.getItem().getPrice();
         }
+        sb.append("Total: £").append(total).append(" (discount: )");
         return sb.toString().replaceAll(", $", ""); // Remove trailing comma
     }
 

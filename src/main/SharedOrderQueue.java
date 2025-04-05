@@ -10,25 +10,28 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
-public class SharedOrderQueue implements Subject {
+public class SharedOrderQueue {
     private final List<OrderBatch> orderList = new ArrayList<>();
-    private final int capacity;
     private boolean done;
 
-    private List<Observer> registeredObservers = new LinkedList<Observer>();
+    protected int numSlots; // Size of the bounded buffer (queue)
+    private OrderBatch[] buffer; // Hold the circular queue
+    private int takeOut = 0, putIn = 0; // Mark front and back of queue
+    private int count = 0; // Number of items in the queue
 
-    public SharedOrderQueue(int capacity) {
-        this.capacity = capacity;
+    public SharedOrderQueue(int numSlots) {
         done = false;
-    }
-
-    public List<OrderBatch> getOrderList() {
-        return orderList;
+        if(numSlots <= 0) {
+            throw new IllegalArgumentException(
+                    "numSlots <= 0");
+        }
+        this.numSlots = numSlots;
+        this.buffer = new OrderBatch[numSlots];
     }
 
     // Producer adds orders
     public synchronized void addOrder(OrderBatch order) throws InterruptedException {
-        while (orderList.size() == capacity) {
+        while (count == numSlots) { // while (orderList.size() == capacity)
             try {
                 System.out.println("Queue full! Producer is waiting.");
                 wait();  // Wait if queue is full
@@ -36,15 +39,15 @@ public class SharedOrderQueue implements Subject {
                 e.printStackTrace();
             }
         }
-
-        orderList.add(order);
-        notifyAll();  // Notify consumers
-        notifyObservers();
+        buffer[putIn] = order;
+        putIn = (putIn + 1) % numSlots;
+        count++;
+        notifyAll();
     }
 
     // Consumer takes orders
     public synchronized OrderBatch takeOrder() throws InterruptedException {
-        while (orderList.isEmpty()) {
+        while (count == 0) {
             try {
                 System.out.println("Queue empty! Consumer is waiting.");
                 wait();  // Wait if queue is empty
@@ -52,31 +55,14 @@ public class SharedOrderQueue implements Subject {
                 e.printStackTrace();
             }
         }
-
-        OrderBatch order = orderList.removeFirst();
-        notifyAll();  // Notify producer (in case it's waiting)
-        notifyObservers();
+        OrderBatch order = buffer[takeOut];
+        takeOut = (takeOut + 1) % numSlots;
+        count--;
+        notifyAll();
         return order;
     }
 
     public boolean getDone() {
         return done;
-    }
-
-    @Override
-    public void registerObserver(Observer obs) {
-        registeredObservers.add(obs);
-    }
-
-    @Override
-    public void removeObserver(Observer obs) {
-        registeredObservers.remove(obs);
-    }
-
-    @Override
-    public void notifyObservers() {
-        for (Observer observer : registeredObservers){
-            observer.update();
-        }
     }
 }

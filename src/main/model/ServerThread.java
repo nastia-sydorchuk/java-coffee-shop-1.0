@@ -42,16 +42,8 @@ public class ServerThread extends Thread implements Subject {
                 logAndUpdate("Processing: " + orderBatch.getOrderDetails());
 
                 // Simulate processing time for each item in the order
-                for (Order order : orderBatch.getOrders()) {
-                    String itemName = order.getItem().getName();
-                    String queueText = customerID + " - " + itemName + " (£" +
-                            String.format("%.2f", order.getItem().getPrice()) + ")";
-
-                    logAndUpdate("Processing item: " + itemName);
-                    int speed = SimulationSettings.getSpeed();
-                    TimeUnit.SECONDS.sleep(speed);
-                    System.out.println(speed);
-                }
+                int speed = SimulationSettings.getSpeed();
+                TimeUnit.SECONDS.sleep(speed);
 
                 logAndUpdate("Completed order for: " + customerID);
                 this.om.removeOrder(orderBatch);

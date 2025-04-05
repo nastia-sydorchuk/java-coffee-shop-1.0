@@ -17,9 +17,8 @@ public class CoffeeShopApp {
 
         Log eventLog = Log.getInstance();
 
-        SharedOrderQueue so = new SharedOrderQueue(100, 2);
+        SharedOrderQueue so = new SharedOrderQueue(8);
         List<CustomerSelectedItems> guiBuffer = new ArrayList<>();
-        Object bufferLock = new Object(); // could be used later
         OrderModel orderModel = new OrderModel();
 
         OrderManager orderManager = new OrderManager(so);
@@ -31,8 +30,6 @@ public class CoffeeShopApp {
 
         CoffeeShopGUI gui = new CoffeeShopGUI(menuListModel, orderManager, serverThread1, serverThread2, orderThread, orderModel);
         gui.setVisible(true);
-
-//        orderManager.loadOrdersAndReturnBatches(); // orderManager.loadOrdersFromFileAndQueue, gui.addOrdersToQueue(batch.getCustomerID(), batch.getOrders())
 
         serverThread1.start();
         serverThread2.start();
