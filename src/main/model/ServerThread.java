@@ -1,5 +1,6 @@
 package main.model;
 
+import main.OrderModel;
 import main.SharedOrderQueue;
 import main.helpers.Log;
 import main.interfaces.Observer;
@@ -18,11 +19,13 @@ public class ServerThread extends Thread implements Subject {
     private List<Observer> registeredObservers = new LinkedList<Observer>();
 
     private SharedOrderQueue so;
+    private OrderModel om;
 
-    public ServerThread(int id, SharedOrderQueue so) {
+    public ServerThread(int id, SharedOrderQueue so, OrderModel om) {
         this.serverId = id;
         this.eventLog = Log.getInstance();
         this.so = so;
+        this.om = om;
     }
 
     @Override
@@ -36,7 +39,7 @@ public class ServerThread extends Thread implements Subject {
                 OrderBatch orderBatch = this.so.takeOrder();
                 String customerID = orderBatch.getCustomerID();
 
-                logAndUpdate("Processing customer: " + customerID);
+                logAndUpdate("Processing: " + orderBatch.getOrderDetails());
 
                 // Simulate processing time for each item in the order
                 for (Order order : orderBatch.getOrders()) {
@@ -44,21 +47,14 @@ public class ServerThread extends Thread implements Subject {
                     String queueText = customerID + " - " + itemName + " (£" +
                             String.format("%.2f", order.getItem().getPrice()) + ")";
 
-                    // Highlight the item in the GUI queue
-//                    gui.highlightQueueItem(queueText, serverId);
-
                     logAndUpdate("Processing item: " + itemName);
                     int speed = SimulationSettings.getSpeed();
                     TimeUnit.SECONDS.sleep(speed);
                     System.out.println(speed);
-
-//                    gui.markItemCompleted(queueText);
                 }
 
                 logAndUpdate("Completed order for: " + customerID);
-
-//                gui.removeProcessedOrder(customerID);
-
+                this.om.removeOrder(orderBatch);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 logAndUpdate("Server " + serverId + " was interrupted!");
