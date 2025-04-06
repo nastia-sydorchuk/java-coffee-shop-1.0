@@ -26,17 +26,17 @@ public class OrderThread extends Thread {
 
     @Override
     public void run() {
-        // load
-        Map<String, List<Order>> orders = this.orderManager.loadOrdersAndReturnBatches();
         try {
+            // load
+            Map<String, List<Order>> orders = this.orderManager.loadOrdersAndReturnBatches();
+            for (Map.Entry<String, List<Order>> entry: orders.entrySet()) {
+                OrderBatch batch = new OrderBatch(entry.getKey(), entry.getValue());
+                this.so.addOrder(batch);
+                this.orderModel.addOrder(batch);
+                TimeUnit.SECONDS.sleep(2);  // simulating gradual selectedItems arrival
+            }
             while (true) {
                 CustomerSelectedItems customerSelectedItems = null;
-                for (Map.Entry<String, List<Order>> entry: orders.entrySet()) {
-                    OrderBatch batch = new OrderBatch(entry.getKey(), entry.getValue());
-                    this.so.addOrder(batch);
-                    this.orderModel.addOrder(batch);
-                    TimeUnit.SECONDS.sleep(2);  // simulating gradual selectedItems arrival
-                }
                 synchronized (guiBuffer) {
                     if (!guiBuffer.isEmpty()) {
                         customerSelectedItems = guiBuffer.removeFirst();
