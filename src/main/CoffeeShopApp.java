@@ -2,12 +2,12 @@ package main;
 import main.controllers.CoffeeShopController;
 import main.helpers.ReportGenerator;
 import main.helpers.Log;
-import main.model.Menu;
-import main.model.MenuItem;
-import main.model.OrderManager;
+import main.model.*;
 import main.views.CoffeeShopGUI;
 
 import javax.swing.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class CoffeeShopApp {
     public static void main(String[] args) {
@@ -17,20 +17,31 @@ public class CoffeeShopApp {
 
         Log eventLog = Log.getInstance();
 
-        OrderManager orderManager = new OrderManager();
+        SharedOrderQueue so = new SharedOrderQueue(8);
+        List<CustomerSelectedItems> guiBuffer = new ArrayList<>();
+        OrderModel orderModel = new OrderModel();
 
-        CoffeeShopGUI gui = new CoffeeShopGUI(menuListModel, orderManager);
+        OrderManager orderManager = new OrderManager(so);
+
+        ServerThread serverThread1 = new ServerThread(1, so, orderModel);
+        ServerThread serverThread2 = new ServerThread(2, so, orderModel);
+
+        OrderThread orderThread = new OrderThread(guiBuffer, orderManager, orderModel, so);
+
+        CoffeeShopGUI gui = new CoffeeShopGUI(menuListModel, orderManager, serverThread1, serverThread2, orderThread, orderModel);
         gui.setVisible(true);
 
-        // Load orders into the queue
-        new Thread(() -> {
-            orderManager.loadOrdersFromFileAndQueue(batch -> {
-                SwingUtilities.invokeLater(() -> gui.addOrdersToQueue(batch.getCustomerID(), batch.getOrders()));
-            });
-        }).start();
+        serverThread1.start();
+        serverThread2.start();
+        orderThread.start();
 
-        CoffeeShopController controller = new CoffeeShopController(menu, orderManager, gui);
+        CoffeeShopController controller = new CoffeeShopController(menu, orderManager, gui, guiBuffer);
 
+        try {
+            orderThread.join();
+            serverThread1.interrupt();
+            serverThread2.interrupt();
+        } catch (InterruptedException e) { }
         //generate report on shutdown
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             System.out.println("Generating report...");

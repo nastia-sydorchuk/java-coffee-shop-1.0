@@ -1,18 +1,14 @@
 package main.controllers;
 
-import main.SimulationSettings;
+import main.model.CustomerSelectedItems;
+import main.model.*;
 import main.helpers.CustomerIDsGenerator;
-import main.model.Menu;
-import main.model.OrderManager;
-import main.model.MenuItem;
 import main.views.CoffeeShopGUI;
 
-import javax.swing.*;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.util.ArrayList;
 import java.util.List;
 
 public class CoffeeShopController {
@@ -20,13 +16,16 @@ public class CoffeeShopController {
     private final OrderManager orderManager;
     private final CoffeeShopGUI gui;
 
+    private final List<CustomerSelectedItems> guiBuffer;
+
     private CustomerIDsGenerator customerIDsGenerator;
 
-    public CoffeeShopController(Menu menu, OrderManager orderManager, CoffeeShopGUI gui) {
+    public CoffeeShopController(Menu menu, OrderManager orderManager, CoffeeShopGUI gui, List<CustomerSelectedItems> guiBuffer) {
         this.menu = menu;
         this.orderManager = orderManager;
         this.gui = gui;
         this.customerIDsGenerator = new CustomerIDsGenerator(orderManager.getCustomerIDs());
+        this.guiBuffer = guiBuffer;
 
         // specify listeners for the view
         gui.addOrderListener(new OrderListener());
@@ -36,10 +35,12 @@ public class CoffeeShopController {
     public class OrderListener implements ActionListener {
         public void actionPerformed(ActionEvent e) {
             String customerID = customerIDsGenerator.generateCustomerID();
-            JList<MenuItem> menuList = gui.getMenuList();
-            List<MenuItem> selectedItems = new ArrayList<>(menuList.getSelectedValuesList());
-            orderManager.placeOrder(customerID, selectedItems, false);
-            gui.updateOrderQueue(customerID, selectedItems); // to be removed
+            List<MenuItem> selectedItems = gui.getMenuList().getSelectedValuesList();
+            CustomerSelectedItems order = new CustomerSelectedItems(customerID, selectedItems);
+            synchronized (guiBuffer) {
+                guiBuffer.add(order);
+                System.out.println("[GUI] New order created: ");
+            }
         }
     }
 

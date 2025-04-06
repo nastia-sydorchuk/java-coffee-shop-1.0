@@ -1,10 +1,10 @@
-package main.threads;
+package main.model;
 
-import main.SimulationSettings;
+import main.OrderModel;
+import main.SharedOrderQueue;
 import main.helpers.Log;
 import main.interfaces.Observer;
 import main.interfaces.Subject;
-import main.model.*;
 import main.views.CoffeeShopGUI;
 
 import java.util.LinkedList;
@@ -14,19 +14,18 @@ import java.util.concurrent.TimeUnit;
 
 public class ServerThread extends Thread implements Subject {
     private int serverId;
-    private OrderManager orderManager;
-    private CoffeeShopGUI gui;
     private Log eventLog;
     private String status;
     private List<Observer> registeredObservers = new LinkedList<Observer>();
 
-    public ServerThread(int id, OrderManager manager, CoffeeShopGUI gui) {
+    private SharedOrderQueue so;
+    private OrderModel om;
+
+    public ServerThread(int id, SharedOrderQueue so, OrderModel om) {
         this.serverId = id;
-        this.orderManager = manager;
-        this.gui = gui;
         this.eventLog = Log.getInstance();
-        this.registeredObservers.add(gui);
-        
+        this.so = so;
+        this.om = om;
     }
 
     @Override
@@ -34,35 +33,20 @@ public class ServerThread extends Thread implements Subject {
     	
     	logAndUpdate("ServerThread running with id " + serverId);
     	
-        while (true) {
+        while (!this.so.getDone()) {
             try {
                 // Retrieve next full customer order batch
-                OrderBatch orderBatch = orderManager.getNextOrderBatch();
+                OrderBatch orderBatch = this.so.takeOrder();
                 String customerID = orderBatch.getCustomerID();
 
-                logAndUpdate("Processing customer: " + customerID);
+                logAndUpdate("Processing: " + orderBatch.getOrderDetails());
 
                 // Simulate processing time for each item in the order
-                for (Order order : orderBatch.getOrders()) {
-                    String itemName = order.getItem().getName();
-                    String queueText = customerID + " - " + itemName + " (£" +
-                            String.format("%.2f", order.getItem().getPrice()) + ")";
-
-                    // Highlight the item in the GUI queue
-                    gui.highlightQueueItem(queueText, serverId);
-
-                    logAndUpdate("Processing item: " + itemName);
-                    int speed = SimulationSettings.getSpeed();
-                    TimeUnit.SECONDS.sleep(speed);
-                    System.out.println(speed);
-
-                    gui.markItemCompleted(queueText);
-                }
+                int speed = SimulationSettings.getSpeed();
+                TimeUnit.SECONDS.sleep(speed);
 
                 logAndUpdate("Completed order for: " + customerID);
-
-                gui.removeProcessedOrder(customerID);
-
+                this.om.removeOrder(orderBatch);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 logAndUpdate("Server " + serverId + " was interrupted!");
