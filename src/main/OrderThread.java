@@ -6,6 +6,7 @@ import main.model.Order;
 import main.model.OrderBatch;
 import main.model.OrderManager;
 
+import javax.swing.*;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -45,9 +46,7 @@ public class OrderThread extends Thread {
                     OrderBatch orderBatch = orderManager.placeOrder(customerSelectedItems.getCustomerID(), customerSelectedItems.getItems(), false);  // Manager handles saving + queuing
                     this.so.addOrder(orderBatch);
                     this.orderModel.addOrder(orderBatch);
-                } else {
-                    Thread.sleep(1); // avoid busy waiting
-                }
+                } // else
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

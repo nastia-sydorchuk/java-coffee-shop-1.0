@@ -41,8 +41,6 @@ public class CoffeeShopController {
                 guiBuffer.add(order);
                 System.out.println("[GUI] New order created: ");
             }
-//            orderManager.placeOrder(customerID, selectedItems, false);
-//            gui.updateOrderQueue(customerID, selectedItems); // to be removed
         }
     }
 
