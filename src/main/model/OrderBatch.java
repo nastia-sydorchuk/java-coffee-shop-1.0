@@ -32,10 +32,12 @@ public class OrderBatch {
         for (Order order : orders) {
             sb.append(order.getItem().getName()).append(", ");
         }
-        sb.append("Total: £").append(total).append(" (discount: ").append(discount).append(")");
+        // Format total and discount to two decimal places
+        sb.append("Total: £").append(String.format("%.2f", total))
+          .append(" (discount: ").append(String.format("%.2f", discount)).append(")");
         return sb.toString().replaceAll(", $", ""); // Remove trailing comma
     }
-
+    
     @Override
     public String toString() {
         return "OrderBatch{Customer=" + customerID + ", Orders=" + getOrderDetails() + "}";
