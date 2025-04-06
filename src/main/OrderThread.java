@@ -86,17 +86,18 @@ public class OrderThread extends Thread {
                             		shutDownThread.start();
                             		thisThread.interrupt();
                             		
-                            	}
+                            	} else {
                             	
-                            	String event = "Shutdown timer cancelled";
+                            		String event = "Shutdown timer cancelled";
                         		
-                        		System.out.println(event);
-                        		eventLog.addEventToLog(event);
+                            		System.out.println(event);
+                            		eventLog.addEventToLog(event);
 
-                            	// discard currently scheduled task and gracefully terminate Timer execution thread
-                                closeProgramTimer.cancel();
-                                // make closeProgramTimer ready for next timer to be made
-                                closeProgramTimer = null;
+                            		// discard currently scheduled task and gracefully terminate Timer execution thread
+                            		closeProgramTimer.cancel();
+                            		// make closeProgramTimer ready for next timer to be made
+                            		closeProgramTimer = null;
+                            	}
                             }
                         };
                         

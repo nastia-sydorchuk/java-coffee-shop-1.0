@@ -28,9 +28,13 @@ public class ShutdownThread extends Thread{
 		
 		Log eventLog = Log.getInstance();
 		
-		System.out.println("Generating report...");
-        eventLog.writeEventLogToFile();
+		String event = "Shutting down and Generating report";
 		
+		System.out.println(event);
+		eventLog.addEventToLog(event);
+		
+        eventLog.writeEventLogToFile();
+        
         System.exit(0);
 	}
 
