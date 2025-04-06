@@ -30,6 +30,8 @@ public class CoffeeShopApp {
 
         CoffeeShopGUI gui = new CoffeeShopGUI(menuListModel, orderManager, serverThread1, serverThread2, orderThread, orderModel);
         gui.setVisible(true);
+        
+        ShutdownThread shutDownThread = ShutdownThread.getInstance();
 
         serverThread1.start();
         serverThread2.start();
@@ -46,7 +48,8 @@ public class CoffeeShopApp {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             System.out.println("Generating report...");
             ReportGenerator.generateSummaryReport(menu.getMenuMap(), orderManager.getOrdersMap(), orderManager.calculateTotalIncome());
-            eventLog.writeEventLogToFile();
+            
+    		shutDownThread.start();
         }));
     }
 }
