@@ -28,9 +28,8 @@ public class OrderThread extends Thread {
     public void run() {
         try {
             // load
-            Map<String, List<Order>> orders = this.orderManager.loadOrdersAndReturnBatches();
-            for (Map.Entry<String, List<Order>> entry: orders.entrySet()) {
-                OrderBatch batch = new OrderBatch(entry.getKey(), entry.getValue());
+            List<OrderBatch> batches = this.orderManager.loadOrdersAndReturnBatches();
+            for (OrderBatch batch: batches) {
                 this.so.addOrder(batch);
                 this.orderModel.addOrder(batch);
                 TimeUnit.SECONDS.sleep(2);  // simulating gradual selectedItems arrival
@@ -39,7 +38,7 @@ public class OrderThread extends Thread {
                 CustomerSelectedItems customerSelectedItems = null;
                 synchronized (guiBuffer) {
                     if (!guiBuffer.isEmpty()) {
-                        customerSelectedItems = guiBuffer.removeFirst();
+                        customerSelectedItems = guiBuffer.remove(0);
                     }
                 }
                 if (customerSelectedItems != null) {

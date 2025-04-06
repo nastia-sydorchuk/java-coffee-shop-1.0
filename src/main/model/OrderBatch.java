@@ -5,10 +5,14 @@ import java.util.List;
 public class OrderBatch {
     private final String customerID;
     private final List<Order> orders;
+    double total;
+    double discount;
 
-    public OrderBatch(String customerID, List<Order> orders) {
+    public OrderBatch(String customerID, List<Order> orders, double total, double discount) {
         this.customerID = customerID;
         this.orders = orders;
+        this.total = total;
+        this.discount = discount;
     }
 
     public String getCustomerID() {
@@ -25,12 +29,10 @@ public class OrderBatch {
     public String getOrderDetails() {
         StringBuilder sb = new StringBuilder();
         sb.append("Customer ").append(customerID).append(": ");
-        double total = 0;
         for (Order order : orders) {
             sb.append(order.getItem().getName()).append(", ");
-            total += order.getItem().getPrice();
         }
-        sb.append("Total: £").append(total).append(" (discount: )");
+        sb.append("Total: £").append(total).append(" (discount: ").append(discount).append(")");
         return sb.toString().replaceAll(", $", ""); // Remove trailing comma
     }
 

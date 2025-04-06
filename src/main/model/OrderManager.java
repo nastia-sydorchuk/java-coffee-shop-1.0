@@ -45,10 +45,6 @@ public class OrderManager {
         return this.orders.get(ID);
     }
 
-    public void putOrder(Order order) {
-        this.orders.put(order.getOrderID(), order);
-    }
-
     public String generateOrderID(boolean idGenerationFlag) {
         Random rand = new Random();
         String ordID;
@@ -70,11 +66,10 @@ public class OrderManager {
         return ordID;
     }
 
-    /**
-     * 🔹 **Updated: Places full customer orders into the queue instead of individual items**
-     */
+     // places full customer orders into the queue instead of individual items
     public OrderBatch placeOrder(String customerId, List<MenuItem> selectedItems, boolean sequentialIdFlag) {
         List<Order> orderList = new ArrayList<>();
+        double total = 0;
 
         try {
             for (MenuItem item : selectedItems) {
@@ -82,16 +77,18 @@ public class OrderManager {
                 LocalDateTime timestamp = LocalDateTime.now();
 
                 Order order = new Order(orderID, customerId, item, timestamp);
-                putOrder(order);
-                updateCustomerOrders(order);
-                saveOrderToFile(order);
+                this.addOrder(order); // add order to orders map
+                updateCustomerOrders(order); // store ordered items per customer
+                saveOrderToFile(order); // append new order to file
                 orderList.add(order);
+                total += order.getItem().getPrice();
             }
         } catch (InvalidOrderException | InvalidCustomerException e) {
             System.err.println("Order not placed: " + e.getMessage());
             Thread.currentThread().interrupt();
         }
-        return new OrderBatch(customerId, orderList);
+        double totalAfterDiscount = Discount.applyDiscount(getCategoryCountForCustomer(customerId), total);
+        return new OrderBatch(customerId, orderList, totalAfterDiscount, total - totalAfterDiscount);
     }
 
     public Map<Category, Integer> getCategoryCountForCustomer(String customerId) {
@@ -114,7 +111,7 @@ public class OrderManager {
         }
     }
 
-    public Map<String, List<Order>> loadOrdersAndReturnBatches() {
+    public List<OrderBatch> loadOrdersAndReturnBatches() {
         File file = new File(filename);
         Map<String, List<Order>> batchMap = new LinkedHashMap<>();
 
@@ -133,15 +130,27 @@ public class OrderManager {
                     System.err.println("Failed to parse order: " + e.getMessage());
                 }
             }
-//            for (Map.Entry<String, List<Order>> entry: batchMap.entrySet()) {
-//                OrderBatch batch = new OrderBatch(entry.getKey(), entry.getValue());
-//                this.so.addOrder(batch);
-//            }
         } catch (Exception e) {
             System.out.println("File not found: " + filename); //
         }
 
-        return batchMap;
+        return generateBatches(batchMap);
+    }
+
+    public List<OrderBatch> generateBatches(Map<String, List<Order>> batchMap) {
+        List<OrderBatch> orderList = new ArrayList<>();
+        for (Map.Entry<String, List<Order>> entry: batchMap.entrySet()) {
+            double total = 0;
+            for (Order order: entry.getValue()) {
+                total += order.getItem().getPrice();
+            }
+            double totalAfterDiscount = Discount.applyDiscount(getCategoryCountForCustomer(entry.getKey()), total);
+
+            OrderBatch batch = new OrderBatch(entry.getKey(), entry.getValue(), totalAfterDiscount, total - totalAfterDiscount);
+            orderList.add(batch);
+        }
+
+        return orderList;
     }
 
     public void loadOrdersFromFileAndQueue(Consumer<OrderBatch> guiUpdater) {
@@ -166,9 +175,8 @@ public class OrderManager {
             }
 
             for (Map.Entry<String, List<Order>> entry : batchMap.entrySet()) {
-                OrderBatch batch = new OrderBatch(entry.getKey(), entry.getValue());
+//                OrderBatch batch = new OrderBatch(entry.getKey(), entry.getValue());
 //                this.so.addOrder(batch);
-                guiUpdater.accept(batch); // callback to GUI
             }
 
         } catch (Exception e) {
