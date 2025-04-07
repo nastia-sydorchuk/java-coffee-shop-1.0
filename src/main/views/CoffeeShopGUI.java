@@ -66,22 +66,19 @@ public class CoffeeShopGUI extends JFrame implements Observer {
 
     @Override
 	public void update() {
-		   	
-//    	synchronized(this) {
-    		serverStatusLabel1.setText(serverThread1.getStatus());
-    		serverStatusLabel2.setText(serverThread2.getStatus());
+        serverStatusLabel1.setText(serverThread1.getStatus());
+        serverStatusLabel2.setText(serverThread2.getStatus());
 
-            SwingUtilities.invokeLater(new Runnable() {
-                @Override
-                public void run() {
-                    orderQueueModel.clear();
-                    for (OrderBatch order : orderModel.getSnapshot()) {
-                        String orderText = order.getOrderDetails();
-                        orderQueueModel.addElement(orderText);
-                    }
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                orderQueueModel.clear();
+                for (OrderBatch order : orderModel.getSnapshot()) {
+                    String orderText = order.getOrderDetails();
+                    orderQueueModel.addElement(orderText);
                 }
-            });
-//    	}
+            }
+        });
 	}
 
     private void initComponents() {
