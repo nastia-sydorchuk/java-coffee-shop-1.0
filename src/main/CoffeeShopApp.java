@@ -5,7 +5,10 @@ import javax.swing.*;
 import main.controllers.CoffeeShopController;
 import main.helpers.Log;
 import main.helpers.ReportGenerator;
+import main.threads.SharedOrderQueue;
 import main.model.*;
+import main.threads.OrderThread;
+import main.threads.ServerThread;
 import main.views.CoffeeShopGUI;
 
 public class CoffeeShopApp {

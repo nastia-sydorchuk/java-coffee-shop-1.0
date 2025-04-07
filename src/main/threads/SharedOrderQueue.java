@@ -1,17 +1,8 @@
-package main;
+package main.threads;
 
-import main.interfaces.Observer;
-import main.interfaces.Subject;
-import main.model.Order;
 import main.model.OrderBatch;
 
-import java.util.ArrayList;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-
 public class SharedOrderQueue {
-    private final List<OrderBatch> orderList = new ArrayList<>();
     private boolean done;
 
     protected int numSlots; // Size of the bounded buffer (queue)
@@ -31,7 +22,7 @@ public class SharedOrderQueue {
 
     // Producer adds orders
     public synchronized void addOrder(OrderBatch order) throws InterruptedException {
-        while (count == numSlots) { // while (orderList.size() == capacity)
+        while (count == numSlots) {
             try {
                 System.out.println("Queue full! Producer is waiting.");
                 wait();  // Wait if queue is full

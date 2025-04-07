@@ -5,11 +5,11 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Consumer;
 
-import main.SharedOrderQueue;
 import main.enums.Category;
 import main.exceptions.InvalidCustomerException;
 import main.exceptions.InvalidOrderException;
 import main.helpers.Discount;
+import main.threads.SharedOrderQueue;
 
 public class OrderManager {
     private final Map<String, Order> orders; // Stores OrderID and Order

@@ -1,14 +1,14 @@
-package main.model;
+package main.threads;
 
-import main.OrderModel;
-import main.SharedOrderQueue;
 import main.helpers.Log;
 import main.interfaces.Observer;
 import main.interfaces.Subject;
+import main.model.OrderBatch;
+import main.model.OrderModel;
+import main.model.SimulationSettings;
 
 import java.util.LinkedList;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 
 public class ServerThread extends Thread implements Subject {

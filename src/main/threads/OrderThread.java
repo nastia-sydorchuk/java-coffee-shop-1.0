@@ -1,14 +1,15 @@
-package main;
+package main.threads;
 
 import java.awt.event.ActionEvent;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import javax.swing.*;
+
 import main.helpers.Log;
 import main.model.CustomerSelectedItems;
 import main.model.OrderBatch;
 import main.model.OrderManager;
-import main.model.ShutdownThread;
+import main.model.OrderModel;
 
 public class OrderThread extends Thread {
     private final List<CustomerSelectedItems> guiBuffer;

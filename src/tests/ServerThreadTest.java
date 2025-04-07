@@ -5,15 +5,12 @@ import java.util.List;
 
 import javax.swing.DefaultListModel;
 
-import main.model.ServerThread;
+import main.threads.ServerThread;
 import org.junit.jupiter.api.Test;
 
-import main.OrderModel;
-import main.helpers.Log;
+import main.model.OrderModel;
 import main.interfaces.Observer;
-import main.model.Menu;
 import main.model.MenuItem;
-import main.model.OrderManager;
 import main.views.CoffeeShopGUI;
 
 class ServerThreadTest {

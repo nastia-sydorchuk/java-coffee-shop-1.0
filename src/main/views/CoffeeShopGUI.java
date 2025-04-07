@@ -1,12 +1,11 @@
 package main.views;
 
-import main.OrderModel;
-import main.OrderThread;
-import main.SharedOrderQueue;
-import main.controllers.CoffeeShopController;
+import main.model.OrderModel;
+import main.threads.OrderThread;
 import main.model.*;
 import main.interfaces.Observer;
 import main.model.MenuItem;
+import main.threads.ServerThread;
 
 import java.awt.*;
 import java.awt.event.ActionListener;

@@ -1,8 +1,7 @@
-package main;
+package main.model;
 
 import main.interfaces.Observer;
 import main.interfaces.Subject;
-import main.model.OrderBatch;
 
 import java.util.ArrayList;
 import java.util.LinkedList;

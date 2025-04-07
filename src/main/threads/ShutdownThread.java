@@ -1,4 +1,4 @@
-package main.model;
+package main.threads;
 
 import main.helpers.Log;
 
