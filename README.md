@@ -1,5 +1,7 @@
 # Watt a Brew! - Coffee Shop Simulation
 
+Group 9 - Augustin Renard, Gilbert Scott, Anastasiia Sydorchuk, Jemima Thomas
+
 ## Introduction
 Watt a Brew! is a coffee shop simulation project developed for the Advanced Software Engineering coursework. This Java-based application demonstrates planned iterative development by combining a GUI for order placement with backend order processing, discount management, and multithreading.
 
