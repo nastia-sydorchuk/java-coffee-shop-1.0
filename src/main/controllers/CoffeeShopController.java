@@ -1,15 +1,15 @@
 package main.controllers;
 
-import main.model.CustomerSelectedItems;
-import main.model.*;
-import main.helpers.CustomerIDsGenerator;
-import main.views.CoffeeShopGUI;
-
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
+import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
+import javax.swing.JButton;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
+import main.helpers.CustomerIDsGenerator;
+import main.model.*;
+import main.views.CoffeeShopGUI;
 
 public class CoffeeShopController {
     private final Menu menu;
@@ -34,12 +34,21 @@ public class CoffeeShopController {
 
     public class OrderListener implements ActionListener {
         public void actionPerformed(ActionEvent e) {
+            JButton source = (JButton) e.getSource();
+            Color originalColor = source.getBackground();
+            source.setBackground(new Color(200, 200, 200));
+
+            new javax.swing.Timer(150, evt -> source.setBackground(originalColor)).start();
+
             String customerID = customerIDsGenerator.generateCustomerID();
             List<MenuItem> selectedItems = gui.getMenuList().getSelectedValuesList();
             CustomerSelectedItems order = new CustomerSelectedItems(customerID, selectedItems);
             synchronized (guiBuffer) {
                 guiBuffer.add(order);
-                System.out.println("[GUI] New order created: ");
+                System.out.println("[GUI] New order created for " + order.getCustomerID() + ":");
+                for (MenuItem item : order.getItems()) {
+                    System.out.println("   - " + item.getName() + " (£" + String.format("%.2f", item.getPrice()) + ")");
+                }
             }
         }
     }

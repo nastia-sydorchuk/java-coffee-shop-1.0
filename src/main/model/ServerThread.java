@@ -5,7 +5,6 @@ import main.SharedOrderQueue;
 import main.helpers.Log;
 import main.interfaces.Observer;
 import main.interfaces.Subject;
-import main.views.CoffeeShopGUI;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -43,7 +42,7 @@ public class ServerThread extends Thread implements Subject {
 
                 // Simulate processing time for each item in the order
                 int speed = SimulationSettings.getSpeed();
-                TimeUnit.SECONDS.sleep(speed);
+                Thread.sleep(speed);
 
                 logAndUpdate("Completed order for: " + customerID);
                 this.om.removeOrder(orderBatch);

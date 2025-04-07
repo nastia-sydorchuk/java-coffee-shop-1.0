@@ -3,12 +3,10 @@ package main.views;
 import main.OrderModel;
 import main.OrderThread;
 import main.SharedOrderQueue;
-import main.model.SimulationSettings;
 import main.controllers.CoffeeShopController;
 import main.model.*;
 import main.interfaces.Observer;
 import main.model.MenuItem;
-import main.model.ServerThread;
 
 import java.awt.*;
 import java.awt.event.ActionListener;
@@ -106,35 +104,37 @@ public class CoffeeShopGUI extends JFrame implements Observer {
         headerPanel.add(logoLabel);
         headerPanel.add(titleLabel);
 
+        SimulationSettings.setSpeed(5000);
          // Add the slider for speed control
-        speedSlider = new JSlider(JSlider.HORIZONTAL, 5, 200, SimulationSettings.getSpeed());
-        speedSlider.setMajorTickSpacing(500);
-        speedSlider.setMinorTickSpacing(100);
+        speedSlider = new JSlider(JSlider.HORIZONTAL, 1000, 10000, SimulationSettings.getSpeed());
+        speedSlider.setInverted(true);
+        speedSlider.setMajorTickSpacing(3000);
+        speedSlider.setMinorTickSpacing(1000);
         speedSlider.setPaintTicks(true);
         speedSlider.setPaintLabels(true);
 
-    // Create the control panel for the simulation speed slider
-    JPanel controlPanel = new JPanel();
-    controlPanel.setBackground(new Color(7, 23, 55)); // Sets background color
-    
-    // Create the label for the slider
-    JLabel speedLabel = new JLabel("Simulation Speed:");
-    speedLabel.setForeground(Color.WHITE); 
-    controlPanel.add(speedLabel);
-    
-    // Add the slider to the control panel
-    controlPanel.add(speedSlider);
+        // Create the control panel for the simulation speed slider
+        JPanel controlPanel = new JPanel();
+        controlPanel.setBackground(new Color(7, 23, 55)); // Sets background color
+        
+        // Create the label for the slider
+        JLabel speedLabel = new JLabel("Simulation Speed:");
+        speedLabel.setForeground(Color.WHITE); 
+        controlPanel.add(speedLabel);
+        
+        // Add the slider to the control panel
+        controlPanel.add(speedSlider);
 
-    // Add the control panel to the GUI
-    getContentPane().add(controlPanel, BorderLayout.SOUTH);
+        // Add the control panel to the GUI
+        getContentPane().add(controlPanel, BorderLayout.SOUTH);
 
-    JPanel centerPanel = new JPanel();
-    centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
-    centerPanel.setBackground(new Color(7, 23, 55));
+        JPanel centerPanel = new JPanel();
+        centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
+        centerPanel.setBackground(new Color(7, 23, 55));
 
-    menuList = new JList<>(menuListModel);
-    menuList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
-    menuList.setCellRenderer(new MenuItemRenderer());
+        menuList = new JList<>(menuListModel);
+        menuList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        menuList.setCellRenderer(new MenuItemRenderer());
 
         JScrollPane menuScrollPane = new JScrollPane(menuList);
         menuScrollPane.setBorder(BorderFactory.createTitledBorder("Menu Items"));
@@ -148,6 +148,7 @@ public class CoffeeShopGUI extends JFrame implements Observer {
         orderButton.setOpaque(true);
         orderButton.setBorder(BorderFactory.createLineBorder(new Color(7, 23, 55), 2));
         orderButton.setFocusPainted(false);
+        orderButton.setContentAreaFilled(true);
         orderButton.setPreferredSize(new Dimension(200, 40));
 
         customerOrderPanel.add(orderButton);
