@@ -1,118 +1,114 @@
 package main;
 
-
+import java.awt.event.ActionEvent;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import javax.swing.*;
 import main.helpers.Log;
 import main.model.CustomerSelectedItems;
 import main.model.OrderBatch;
 import main.model.OrderManager;
 import main.model.ShutdownThread;
 
-import javax.swing.*;
-
-import java.awt.event.ActionEvent;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
-
-
 public class OrderThread extends Thread {
     private final List<CustomerSelectedItems> guiBuffer;
     private final OrderManager orderManager;
-    private OrderModel orderModel;
-    private SharedOrderQueue so; // shared object
-    private Timer closeProgramTimer = null;
-    private Log eventLog;
+    private final OrderModel orderModel;
+    private final SharedOrderQueue sharedQueue;
 
-    public OrderThread(List<CustomerSelectedItems> guiBuffer, OrderManager orderManager, OrderModel orderModel, SharedOrderQueue so) {
+    private Timer closeProgramTimer = null;
+    private final Log eventLog;
+
+    public OrderThread(List<CustomerSelectedItems> guiBuffer, OrderManager orderManager, OrderModel orderModel, SharedOrderQueue sharedQueue) {
         this.guiBuffer = guiBuffer;
         this.orderManager = orderManager;
         this.orderModel = orderModel;
-        this.so = so;
+        this.sharedQueue = sharedQueue;
         this.eventLog = Log.getInstance();
     }
 
     @Override
     public void run() {
         try {
-            // load
-            List<OrderBatch> batches = this.orderManager.loadOrdersAndReturnBatches();
-            for (OrderBatch batch: batches) {
-                this.so.addOrder(batch);
-                this.orderModel.addOrder(batch);
-                TimeUnit.SECONDS.sleep(2);  // simulating gradual selectedItems arrival
+            // Load existing orders from file gradually
+            List<OrderBatch> batches = orderManager.loadOrdersAndReturnBatches();
+            for (OrderBatch batch : batches) {
+                sharedQueue.addOrder(batch);
+                orderModel.addOrder(batch);
+                TimeUnit.SECONDS.sleep(2); // Simulate staggered arrival
             }
+
+            // Continuous loop to handle GUI-placed orders
             while (true) {
-                CustomerSelectedItems customerSelectedItems = null;
+                CustomerSelectedItems customerOrder = null;
+
                 synchronized (guiBuffer) {
                     if (!guiBuffer.isEmpty()) {
-                        customerSelectedItems = guiBuffer.remove(0);
+                        customerOrder = guiBuffer.remove(0);
                     }
                 }
-                if (customerSelectedItems != null) {
-                    OrderBatch orderBatch = orderManager.placeOrder(customerSelectedItems.getCustomerID(), customerSelectedItems.getItems(), false);  // Manager handles saving + queuing
-                    this.so.addOrder(orderBatch);
-                    this.orderModel.addOrder(orderBatch);
+
+                if (customerOrder != null) {
+                    OrderBatch batch = orderManager.placeOrder(
+                            customerOrder.getCustomerID(),
+                            customerOrder.getItems(),
+                            false
+                    );
+                    sharedQueue.addOrder(batch);
+                    orderModel.addOrder(batch);
+
+                    // Cancel shutdown if a new order came in
+                    cancelShutdownTimerIfNeeded();
                 }
-                
-                // check is the OrderThread is empty 
-                if (this.isEmpty()) {
-                	
-                	// only create new timer is no timer currently exists
-                	if (closeProgramTimer == null) {
-                		
-                		String event = "All currently made orders processed shutting down "
-                				+ "in 10 seconds if no new orders are made";
-                		
-                		System.out.println(event);
-                		eventLog.addEventToLog(event);
-                		
-                		// defines java.swing Timer and shutDownTask to close the App 
-                		// if the OrderThread is still empty after 10 seconds
-                		
-                		closeProgramTimer = new Timer(10000, this::shutDownTask);
-                		closeProgramTimer.setRepeats(false);
-                		closeProgramTimer.start();
-                	
-                	}
-                	
+
+                // Check if system is idle and needs shutdown
+                if (isSystemIdle() && closeProgramTimer == null) {
+                    String message = "All currently made orders processed. Shutting down in 10 seconds if no new orders are made.";
+                    System.out.println(message);
+                    eventLog.addEventToLog(message);
+
+                    closeProgramTimer = new Timer(10000, this::shutDownTask);
+                    closeProgramTimer.setRepeats(false);
+                    closeProgramTimer.start();
                 }
+
+                Thread.sleep(500);
             }
+
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
     }
-    
-    public boolean isEmpty() {
-    	
-    	if (guiBuffer.isEmpty() && orderModel.isEmpty() && so.isEmpty()) {
-    		return true;
-    	} else {
-    		return false;
-    	}
-    	
+
+    private boolean isSystemIdle() {
+        return guiBuffer.isEmpty() && orderModel.isEmpty() && sharedQueue.isEmpty();
     }
-    
+
     private void shutDownTask(ActionEvent e) {
-    	
-    	// if the OrderThread is still empty after 10 seconds
-    	if (this.isEmpty()) {
-    		
-    		ShutdownThread shutDownThread = ShutdownThread.getInstance();
+        if (isSystemIdle()) {
+            String message = "No new orders received. Closing application.";
+            System.out.println(message);
+            eventLog.addEventToLog(message);
 
-    		shutDownThread.start();
-    		this.interrupt();
-    		
-    	} else {
-    	
-    		String event = "Shutdown timer cancelled";
-		
-    		System.out.println(event);
-    		eventLog.addEventToLog(event);
-
-    		// stop current timer sending action events
-    		closeProgramTimer.stop();
-    		// make closeProgramTimer ready for next timer to be made
-    		closeProgramTimer = null;
-    	}
+            ShutdownThread.getInstance().start();
+            this.interrupt();
+        } else {
+            String message = "Shutdown timer cancelled — new order detected.";
+            System.out.println(message);
+            eventLog.addEventToLog(message);
+        }
+        closeProgramTimer.stop();
+        closeProgramTimer = null;
     }
     
+    private void cancelShutdownTimerIfNeeded() {
+        if (closeProgramTimer != null) {
+            closeProgramTimer.stop();
+            closeProgramTimer = null;
+
+            String message = "Shutdown cancelled due to new incoming order.";
+            System.out.println(message);
+            eventLog.addEventToLog(message);
+        }
+    }
 }
