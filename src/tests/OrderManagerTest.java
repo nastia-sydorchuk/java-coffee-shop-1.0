@@ -21,7 +21,7 @@ class OrderManagerTest {
 	
 	@BeforeEach
 	public void setUp() {
-		orderManager = new OrderManager(new SharedOrderQueue(10));
+		orderManager = new OrderManager();
 		
 	}
 	

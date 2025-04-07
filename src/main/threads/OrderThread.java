@@ -72,8 +72,6 @@ public class OrderThread extends Thread {
                     closeProgramTimer.setRepeats(false);
                     closeProgramTimer.start();
                 }
-
-                Thread.sleep(500);
             }
 
         } catch (InterruptedException e) {

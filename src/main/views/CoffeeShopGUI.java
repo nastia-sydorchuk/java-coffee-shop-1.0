@@ -29,7 +29,6 @@ public class CoffeeShopGUI extends JFrame implements Observer {
     private OrderThread orderThread;
     private OrderModel orderModel;
 
-    private final Map<String, HighlightState> highlightedItems = new ConcurrentHashMap<>();
     private final Color SERVER1_COLOR = new Color(255, 255, 153); // pale yellow
     private final Color SERVER2_COLOR = new Color(204, 255, 229); //mint green
 
@@ -154,7 +153,6 @@ public class CoffeeShopGUI extends JFrame implements Observer {
 
         orderQueueModel = new DefaultListModel<>();
         orderQueueList = new JList<>(orderQueueModel);
-        orderQueueList.setCellRenderer(new OrderQueueRenderer());
         JScrollPane orderQueueScrollPane = new JScrollPane(orderQueueList);
         orderQueueScrollPane.setBorder(BorderFactory.createTitledBorder("Order Queue"));
 
@@ -201,98 +199,6 @@ public class CoffeeShopGUI extends JFrame implements Observer {
         panel.setPreferredSize(new Dimension(200, 150));
         panel.add(label, BorderLayout.CENTER);
         return panel;
-    }
-
-    public void updateOrderQueue(String customerID, List<MenuItem> orderedItems) {
-        for (MenuItem item : orderedItems) {
-            String orderText = customerID + " - " + item.getName() + " (£" + String.format("%.2f", item.getPrice()) + ")";
-            orderQueueModel.addElement(orderText);
-        }
-    }
-
-    public void removeProcessedOrder(String customerID) {
-        SwingUtilities.invokeLater(() -> {
-            for (int i = 0; i < orderQueueModel.size(); i++) {
-                if (orderQueueModel.get(i).startsWith(customerID)) {
-                    orderQueueModel.remove(i);
-                    i--;
-                }
-            }
-        });
-    }
-
-    public void displayError(String errorMessage) {
-        JOptionPane.showMessageDialog(this, errorMessage, "Error", JOptionPane.ERROR_MESSAGE);
-    }
-
-    public void addOrdersToQueue(String customerID, List<Order> orderedItems) {
-        for (Order order : orderedItems) {
-            String text = customerID + " - " + order.getItem().getName() + " (£"
-                    + String.format("%.2f", order.getItem().getPrice()) + ")";
-            orderQueueModel.addElement(text);
-        }
-    }
-
-    public void highlightQueueItem(String itemText, int serverId) {
-        highlightedItems.put(itemText, new HighlightState(serverId, false));
-        SwingUtilities.invokeLater(orderQueueList::repaint);
-    }
-
-    public void markItemCompleted(String itemText) {
-        HighlightState state = highlightedItems.get(itemText);
-        if (state != null) {
-            state.completed = true;
-            SwingUtilities.invokeLater(orderQueueList::repaint);
-        }
-
-        System.out.println("Marked completed: " + itemText);
-
-    }
-
-    public void removeHighlight(String itemText) {
-        highlightedItems.remove(itemText);
-        SwingUtilities.invokeLater(orderQueueList::repaint);
-    }
-
-    private class OrderQueueRenderer extends DefaultListCellRenderer {
-        private final Color SERVER1_ACTIVE = new Color(255, 255, 153); // pale yellow
-        private final Color SERVER2_ACTIVE = new Color(204, 255, 229); // pale green
-        private final Color SERVER1_DONE = new Color(204, 204, 0); // darker yellow
-        private final Color SERVER2_DONE = new Color(102, 204, 153); // darker green
-        private final Color DEFAULT_COLOR = Color.WHITE;
-
-        @Override
-        public Component getListCellRendererComponent(JList<?> list, Object value, int index,
-                boolean isSelected, boolean cellHasFocus) {
-            JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-            String itemText = value.toString();
-
-            HighlightState state = highlightedItems.get(itemText);
-            if (state != null) {
-                if (state.serverId == 1) {
-                    label.setBackground(state.completed ? SERVER1_DONE : SERVER1_ACTIVE);
-                } else if (state.serverId == 2) {
-                    label.setBackground(state.completed ? SERVER2_DONE : SERVER2_ACTIVE);
-                }
-            } else {
-                label.setBackground(DEFAULT_COLOR);
-            }
-
-            label.setOpaque(true);
-            label.setForeground(Color.BLACK);
-
-            return label;
-        }
-    }
-
-    private static class HighlightState {
-        int serverId;
-        boolean completed;
-
-        HighlightState(int serverId, boolean completed) {
-            this.serverId = serverId;
-            this.completed = completed;
-        }
     }
 
     // add listener to order button

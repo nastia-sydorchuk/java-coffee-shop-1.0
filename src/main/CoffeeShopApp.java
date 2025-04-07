@@ -18,10 +18,10 @@ public class CoffeeShopApp {
         menu.loadMenuItems("./data/menu.csv");
 
         Log eventLog = Log.getInstance();
-        SharedOrderQueue so = new SharedOrderQueue(8);
+        SharedOrderQueue so = new SharedOrderQueue(3);
         List<CustomerSelectedItems> guiBuffer = new ArrayList<>();
         OrderModel orderModel = new OrderModel();
-        OrderManager orderManager = new OrderManager(so);
+        OrderManager orderManager = new OrderManager();
 
         ServerThread serverThread1 = new ServerThread(1, so, orderModel);
         ServerThread serverThread2 = new ServerThread(2, so, orderModel);

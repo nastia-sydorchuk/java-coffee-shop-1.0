@@ -18,7 +18,7 @@ public class OrderManager {
 
     private final String filename = "./data/orders.csv";
 
-    public OrderManager(SharedOrderQueue so) {
+    public OrderManager() {
         this.orders = new HashMap<>();
         this.customerOrders = new HashMap<>();
         this.customerIDs = new TreeSet<>();
@@ -151,37 +151,6 @@ public class OrderManager {
         }
 
         return orderList;
-    }
-
-    public void loadOrdersFromFileAndQueue(Consumer<OrderBatch> guiUpdater) {
-        File file = new File(filename);
-        Map<String, List<Order>> batchMap = new LinkedHashMap<>();
-
-        try (Scanner scanner = new Scanner(file)) {
-            while (scanner.hasNextLine()) {
-                String inputLine = scanner.nextLine();
-                try {
-                    Order order = Order.parseOrderFromLine(inputLine);
-                    this.addOrder(order);
-                    this.extractCustomerID(order);
-                    this.updateCustomerOrders(order);
-
-                    batchMap.putIfAbsent(order.getCustomerID(), new ArrayList<>());
-                    batchMap.get(order.getCustomerID()).add(order);
-
-                } catch (InvalidOrderException e) {
-                    System.err.println("Failed to parse order: " + e.getMessage());
-                }
-            }
-
-            for (Map.Entry<String, List<Order>> entry : batchMap.entrySet()) {
-//                OrderBatch batch = new OrderBatch(entry.getKey(), entry.getValue());
-//                this.so.addOrder(batch);
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
     }
 
     public void updateCustomerOrders(Order order) {
