@@ -42,4 +42,9 @@ public class OrderModel implements Subject {
             observer.update();
         }
     }
+    
+    public boolean isEmpty() {
+    	
+    	return orders.isEmpty();
+    }
 }

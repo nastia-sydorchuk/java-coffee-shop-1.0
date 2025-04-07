@@ -61,6 +61,15 @@ public class SharedOrderQueue {
         notifyAll();
         return order;
     }
+    
+    public boolean isEmpty() {
+    	
+    	if (count == 0) {
+    		return true;
+    	} else {
+    		return false;
+    	}
+    }
 
     public boolean getDone() {
         return done;
