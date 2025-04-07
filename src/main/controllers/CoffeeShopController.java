@@ -34,6 +34,11 @@ public class CoffeeShopController {
 
     public class OrderListener implements ActionListener {
         public void actionPerformed(ActionEvent e) {
+            List<MenuItem> selectedItems = gui.getMenuList().getSelectedValuesList();
+
+            if (selectedItems.isEmpty()) {
+                return;
+            }
             JButton source = (JButton) e.getSource();
             Color originalColor = source.getBackground();
             source.setBackground(new Color(200, 200, 200));
@@ -41,7 +46,6 @@ public class CoffeeShopController {
             new javax.swing.Timer(150, evt -> source.setBackground(originalColor)).start();
 
             String customerID = customerIDsGenerator.generateCustomerID();
-            List<MenuItem> selectedItems = gui.getMenuList().getSelectedValuesList();
             CustomerSelectedItems order = new CustomerSelectedItems(customerID, selectedItems);
             synchronized (guiBuffer) {
                 guiBuffer.add(order);
