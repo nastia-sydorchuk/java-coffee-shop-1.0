@@ -1,13 +1,12 @@
 package main;
-import main.controllers.CoffeeShopController;
-import main.helpers.ReportGenerator;
-import main.helpers.Log;
-import main.model.*;
-import main.views.CoffeeShopGUI;
-
-import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.*;
+import main.controllers.CoffeeShopController;
+import main.helpers.Log;
+import main.helpers.ReportGenerator;
+import main.model.*;
+import main.views.CoffeeShopGUI;
 
 public class CoffeeShopApp {
     public static void main(String[] args) {
@@ -16,40 +15,38 @@ public class CoffeeShopApp {
         menu.loadMenuItems("./data/menu.csv");
 
         Log eventLog = Log.getInstance();
-
         SharedOrderQueue so = new SharedOrderQueue(8);
         List<CustomerSelectedItems> guiBuffer = new ArrayList<>();
         OrderModel orderModel = new OrderModel();
-
         OrderManager orderManager = new OrderManager(so);
 
         ServerThread serverThread1 = new ServerThread(1, so, orderModel);
         ServerThread serverThread2 = new ServerThread(2, so, orderModel);
-
         OrderThread orderThread = new OrderThread(guiBuffer, orderManager, orderModel, so);
 
         CoffeeShopGUI gui = new CoffeeShopGUI(menuListModel, orderManager, serverThread1, serverThread2, orderThread, orderModel);
         gui.setVisible(true);
+
+        CoffeeShopController controller = new CoffeeShopController(menu, orderManager, gui, guiBuffer);
         
-        ShutdownThread shutDownThread = ShutdownThread.getInstance();
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            System.out.println("Generating report...");
+            ReportGenerator.generateSummaryReport(
+                menu.getMenuMap(),
+                orderManager.getOrdersMap(),
+                orderManager.calculateTotalIncome()
+            );
+            eventLog.writeEventLogToFile();
+        }));
 
         serverThread1.start();
         serverThread2.start();
         orderThread.start();
 
-        CoffeeShopController controller = new CoffeeShopController(menu, orderManager, gui, guiBuffer);
-
         try {
             orderThread.join();
-            serverThread1.interrupt();
-            serverThread2.interrupt();
-        } catch (InterruptedException e) { }
-        //generate report on shutdown
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            System.out.println("Generating report...");
-            ReportGenerator.generateSummaryReport(menu.getMenuMap(), orderManager.getOrdersMap(), orderManager.calculateTotalIncome());
-            
-    		shutDownThread.start();
-        }));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }
